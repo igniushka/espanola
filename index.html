@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spanish verb endings game</title>
+<meta name="claude:search" content="A phone-sized practice game for Spanish verb conjugation. It shows an English phrase with one verb marked, and you type that verb in Spanish in the right tense and person; a hint shows the infinitive. Regular -ar, -er and -ir verbs in 16 tenses and moods, from the present to the subjunctive and commands, with a guide to what each tense is for and an endings chart that tints by how well you know each ending. Looks like a graph-paper exercise book marked in red pen. Also called a conjugation drill or verb trainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,500&display=swap">
+<style>
+/* Layout idea: one page of a graph-paper exercise book. The phrase is printed, the
+   answer is written on a ruled line, and the marking comes back in pen handwriting. */
+:root {
+  --paper: #f5f6f1;
+  --rule: #cfdcea;
+  --sheet: #ffffff;
+  --ink: #1b2d66;
+  --pencil: #5c6472;
+  --pen: #c92a3a;
+  --ok: #1c7a4c;
+  --marker: #ffe45c;
+  --marker-ink: #1b2d66;
+  --line: #c3c9d6;
+
+  --font-print: "Literata", "Iowan Old Style", Georgia, serif;
+  --font-ui: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #10182b;
+    --rule: #1e2a47;
+    --sheet: #18223a;
+    --ink: #e3e9ff;
+    --pencil: #9aa5bd;
+    --pen: #ff7480;
+    --ok: #5fd49b;
+    --marker: #6d5b00;
+    --marker-ink: #fff6c9;
+    --line: #36415f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #10182b;
+  --rule: #1e2a47;
+  --sheet: #18223a;
+  --ink: #e3e9ff;
+  --pencil: #9aa5bd;
+  --pen: #ff7480;
+  --ok: #5fd49b;
+  --marker: #6d5b00;
+  --marker-ink: #fff6c9;
+  --line: #36415f;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.35;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.page {
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 6px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wordmark {
+  margin: 0;
+  font-family: var(--font-print);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+.top-right { display: flex; align-items: center; gap: 10px; }
+.streak {
+  font-size: 13px;
+  color: var(--pencil);
+  font-variant-numeric: tabular-nums;
+}
+.streak b { color: var(--ink); font-weight: 700; }
+.quiet {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--sheet);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.card {
+  background: var(--sheet);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 144px;
+}
+.eyebrow {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pencil);
+}
+.note { text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--ink); }
+.phrase {
+  margin: 0;
+  font-family: var(--font-print);
+  font-size: 23px;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.phrase mark {
+  background: var(--marker);
+  color: var(--marker-ink);
+  padding: 0 4px;
+  border-radius: 3px;
+  font-weight: 600;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.cue-line {
+  font-family: var(--font-print);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--pencil);
+}
+.cue-line:empty { display: none; }
+.hint-line {
+  font-family: var(--font-hand);
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--pencil);
+  min-height: 26px;
+}
+.marking {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 25px;
+  line-height: 1.15;
+  min-height: 29px;
+  color: var(--pen);
+  overflow-wrap: anywhere;
+}
+.marking.good { color: var(--ok); }
+.marking s { text-decoration-thickness: 2px; opacity: 0.75; font-weight: 600; }
+.marking u { text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.rule-line {
+  font-size: 13px;
+  color: var(--pencil);
+  min-height: 18px;
+}
+.rule-line b { color: var(--ink); }
+#why-line { min-height: 0; }
+
+form { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.answer {
+  width: 100%;
+  height: 46px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 2.5px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-print);
+  font-size: 28px;
+  font-weight: 600;
+}
+.answer::placeholder { color: var(--pencil); opacity: 0.55; font-weight: 400; font-style: italic; }
+.answer:focus { outline: none; border-bottom-color: var(--pen); }
+.answer.right { color: var(--ok); border-bottom-color: var(--ok); }
+.answer.missed { color: var(--pen); text-decoration: line-through; }
+.answer.shake { animation: shake 0.28s; }
+@keyframes shake {
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+@keyframes written {
+  from { opacity: 0.2; transform: translateY(3px) rotate(-1deg); }
+  to { opacity: 1; transform: none; }
+}
+.marking.fresh { animation: written 0.22s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .answer.shake, .marking.fresh { animation: none; }
+}
+
+.accents { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.accents button {
+  height: 36px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--sheet);
+  font-family: var(--font-print);
+  font-size: 20px;
+}
+.accents button:active { background: var(--marker); color: var(--marker-ink); }
+
+.actions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.actions button {
+  height: 46px;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.hint-btn { border: 1.5px solid var(--ink); background: var(--sheet); }
+.hint-btn:disabled { opacity: 0.4; }
+.go-btn { border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper); }
+.go-btn:active, .hint-btn:active { transform: translateY(1px); }
+
+/* Chart sheet */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--paper);
+  padding: 10px 16px 28px;
+}
+.sheet[hidden] { display: none; }
+.sheet-inner { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.sheet h2 { margin: 0; font-family: var(--font-print); font-style: italic; font-weight: 500; font-size: 22px; }
+.sheet h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pencil);
+}
+.tenses { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tenses label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 4px 10px;
+  line-height: 1.15;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--sheet);
+  font-weight: 600;
+  font-size: 14px;
+}
+.tenses input { flex: none; width: 20px; height: 20px; accent-color: var(--ink); margin: 0; }
+.sheet p { margin: 0; font-size: 13px; color: var(--pencil); }
+.chart { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.chart caption {
+  text-align: left;
+  padding: 0 4px 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pencil);
+}
+.chart th { font-size: 12px; font-weight: 700; color: var(--pencil); text-align: left; padding: 0 4px; }
+.chart thead th { text-align: center; }
+.chart th:first-child { width: 25%; }
+.chart td {
+  text-align: center;
+  padding: 5px 2px 4px;
+  border-radius: 6px;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  font-family: var(--font-print);
+  font-size: 16px;
+  font-weight: 600;
+}
+.chart td small {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--pencil);
+  font-variant-numeric: tabular-nums;
+}
+.chart td.low { border-color: var(--pen); background: color-mix(in srgb, var(--pen) 16%, var(--sheet)); }
+.chart td.mid { border-color: var(--marker); background: color-mix(in srgb, var(--marker) 38%, var(--sheet)); }
+.chart td.high { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 18%, var(--sheet)); }
+.chart td .helper {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--pencil);
+  overflow-wrap: anywhere;
+}
+.quick { display: flex; gap: 8px; }
+#groups { display: flex; flex-direction: column; gap: 22px; }
+.group { display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 2px solid var(--ink); }
+.group h3 { margin: 0; color: var(--ink); font-size: 13px; }
+.group .tenses { margin-bottom: 4px; }
+details {
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--sheet);
+}
+summary {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 9px 34px 9px 12px;
+  cursor: pointer;
+  list-style: none;
+  position: relative;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after {
+  content: "+";
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--pencil);
+}
+details[open] summary::after { content: "\2212"; }
+summary b { font-family: var(--font-print); font-weight: 600; font-size: 18px; }
+summary span { font-size: 13px; color: var(--pencil); }
+.guide-body { padding: 2px 12px 10px; border-top: 1.5px solid var(--line); }
+.sheet .guide-body .use { margin-top: 8px; font-size: 15px; color: var(--ink); }
+.sheet .guide-body .clues { margin-top: 4px; }
+.guide-body .clues b { color: var(--ink); }
+.guide-body dl { margin: 8px 0 10px; display: grid; gap: 2px; }
+.guide-body dt { font-family: var(--font-print); font-size: 17px; font-weight: 600; margin-top: 6px; }
+.guide-body dt:first-child { margin-top: 0; }
+.guide-body dd { margin: 0; font-size: 13px; color: var(--pencil); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--pencil); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--line); background: var(--sheet); }
+.legend .low { border-color: var(--pen); background: color-mix(in srgb, var(--pen) 16%, var(--sheet)); }
+.legend .mid { border-color: var(--marker); background: color-mix(in srgb, var(--marker) 38%, var(--sheet)); }
+.legend .high { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 18%, var(--sheet)); }
+.reset { align-self: flex-start; color: var(--pen); }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="top">
+    <h1 class="wordmark">Verbos</h1>
+    <div class="top-right">
+      <span class="streak" id="streak"></span>
+      <button type="button" class="quiet" id="open-chart">Guide</button>
+    </div>
+  </header>
+
+  <section class="card" aria-live="polite">
+    <div class="eyebrow"><span>Write the marked verb in Spanish</span><span class="note" id="note"></span></div>
+    <p class="phrase" id="phrase"></p>
+    <div class="cue-line" id="cue-line"></div>
+    <div class="hint-line" id="hint-line"></div>
+    <div class="marking" id="marking"></div>
+    <div class="rule-line" id="why-line"></div>
+    <div class="rule-line" id="rule-line"></div>
+  </section>
+
+  <form id="answer-form" autocomplete="off">
+    <input class="answer" id="answer" type="text" inputmode="text" enterkeyhint="go" lang="es"
+      autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"
+      placeholder="verb in Spanish" aria-label="The verb in Spanish">
+    <div class="accents" id="accents" aria-label="Accented letters">
+      <button type="button">á</button><button type="button">é</button><button type="button">í</button>
+      <button type="button">ó</button><button type="button">ú</button><button type="button">ñ</button>
+    </div>
+    <div class="actions">
+      <button type="button" class="hint-btn" id="hint-btn">Hint</button>
+      <button type="submit" class="go-btn" id="go-btn">Check</button>
+    </div>
+  </form>
+</main>
+
+<div class="sheet" id="chart" hidden role="dialog" aria-modal="true" aria-labelledby="chart-title">
+  <div class="sheet-inner">
+    <div class="top">
+      <h2 id="chart-title">Tenses and endings</h2>
+      <button type="button" class="quiet" id="close-chart">Back to game</button>
+    </div>
+    <p>Tick a tense to put it in play. Tap its name to see what it is for, examples, and how well you know each ending.</p>
+    <div class="quick">
+      <button type="button" class="quiet" id="basics-only">Basics only</button>
+      <button type="button" class="quiet" id="all-on">All 16 on</button>
+    </div>
+    <div class="legend">
+      <span><i></i>not asked yet</span>
+      <span><i class="low"></i>under half right</span>
+      <span><i class="mid"></i>getting there</span>
+      <span><i class="high"></i>85% or more</span>
+    </div>
+    <div id="groups"></div>
+    <p>Progress is saved in this browser on this device.</p>
+    <button type="button" class="quiet reset" id="reset">Reset progress</button>
+  </div>
+</div>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  'use strict';
+  const C = self.VerbCore;
+  const $ = (id) => document.getElementById(id);
+  const STORE_KEY = 'verbos.v1';
+
+  let store = { tenses: C.BASIC_TENSES.slice(), cells: {}, streak: 0, best: 0 };
+  let item = null;
+  let phase = 'ask';        // 'ask' while typing, 'marked' once the answer is final
+  let hintShown = false;
+  let hintUsed = false;
+  let accentRetryUsed = false;
+
+  function loadStore(fromHot) {
+    let saved = fromHot;
+    if (!saved) {
+      try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { saved = null; }
+    }
+    if (!saved || typeof saved !== 'object') return;
+    const tenses = Array.isArray(saved.tenses) ? saved.tenses.filter((t) => C.TENSES.includes(t)) : [];
+    store = {
+      tenses: tenses.length ? tenses : C.BASIC_TENSES.slice(),
+      cells: saved.cells && typeof saved.cells === 'object' ? saved.cells : {},
+      streak: saved.streak | 0,
+      best: saved.best | 0,
+    };
+  }
+
+  function saveStore() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* play on without saving */ }
+  }
+
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+  const text = (value) => document.createTextNode(value);
+
+  function showStreak() {
+    $('streak').replaceChildren(el('b', String(store.streak)), text(' in a row · best ' + store.best));
+  }
+
+  function showHint() {
+    hintShown = true;
+    $('hint-line').textContent = '→ ' + item.inf;
+    $('hint-btn').disabled = true;
+  }
+
+  function setMarking(nodes, good) {
+    const marking = $('marking');
+    marking.className = 'marking fresh' + (good ? ' good' : '');
+    marking.replaceChildren(...nodes);
+  }
+
+  function whyLine() {
+    $('why-line').replaceChildren(
+      el('b', C.TENSE_LABELS[item.tense]), text(': ' + C.TENSE_GUIDE[item.tense].why + '.'));
+  }
+
+  function ruleLine() {
+    const cell = C.cellOf(item.type, item.tense, item.person);
+    const recipe = cell.pre ? cell.pre + ' + ' : cell.whole ? 'whole verb + ' : 'ending ';
+    $('rule-line').replaceChildren(
+      text('-' + item.type + ' verb · ' + C.personLabel(item.tense, item.person) + ' · ' + recipe),
+      el('b', '-' + cell.ending));
+  }
+
+  function answerNodes() {
+    return [text(item.pre + item.stem), el('u', item.ending)];
+  }
+
+  function nextQuestion() {
+    const lastKey = item ? C.keyOf(item) : null;
+    item = C.buildItem(C.pickCell(store.cells, store.tenses, lastKey, Math.random), Math.random);
+    phase = 'ask';
+    hintShown = false;
+    hintUsed = false;
+    accentRetryUsed = false;
+
+    $('phrase').replaceChildren(text(item.before), el('mark', item.verb), text(item.after));
+    $('note').textContent = item.note ? 'you = ' + item.note : '';
+    $('cue-line').textContent = item.cue ? 'In Spanish: ' + item.cue + ' …' : '';
+    $('hint-line').textContent = '';
+    $('marking').replaceChildren();
+    $('marking').className = 'marking';
+    $('why-line').replaceChildren();
+    $('rule-line').replaceChildren();
+    $('hint-btn').disabled = false;
+    $('go-btn').textContent = 'Check';
+    const answer = $('answer');
+    answer.value = '';
+    answer.className = 'answer';
+  }
+
+  function finish(right, typed) {
+    phase = 'marked';
+    C.grade(store.cells, C.keyOf(item), right, hintUsed);
+    store.streak = right ? store.streak + 1 : 0;
+    store.best = Math.max(store.best, store.streak);
+    saveStore();
+    showStreak();
+
+    if (right) {
+      $('answer').classList.add('right');
+      setMarking([text('✓ Bien: '), ...answerNodes()], true);
+    } else {
+      $('answer').classList.add('missed');
+      setMarking([el('s', typed), text(' → '), ...answerNodes()], false);
+    }
+    whyLine();
+    ruleLine();
+    $('hint-line').textContent = '→ ' + item.inf;
+    $('hint-btn').disabled = true;
+    $('go-btn').textContent = 'Next';
+  }
+
+  function shake() {
+    const answer = $('answer');
+    answer.classList.remove('shake');
+    void answer.offsetWidth;
+    answer.classList.add('shake');
+  }
+
+  function submit() {
+    if (phase === 'marked') { nextQuestion(); return; }
+    const typed = $('answer').value.trim();
+    const result = C.check(typed, item, hintShown);
+    if (result === 'empty') return;
+    if (result === 'correct') { finish(true, typed); return; }
+    if (result === 'accent' && !accentRetryUsed) {
+      accentRetryUsed = true;
+      shake();
+      setMarking([text('Right letters. Check the accent.')], false);
+      return;
+    }
+    if (result === 'otherVerb') {
+      showHint();
+      shake();
+      setMarking([text('This one is ' + item.inf + '. Try again.')], false);
+      return;
+    }
+    finish(false, typed);
+  }
+
+  // ---- Guide screen ----
+
+  function setTenses(chosen) {
+    store.tenses = C.TENSES.filter((t) => chosen.includes(t));
+    saveStore();
+    for (const tense of C.TENSES) $('tense-' + tense).checked = store.tenses.includes(tense);
+    if (!store.tenses.includes(item.tense) && phase === 'ask') nextQuestion();
+  }
+
+  function tenseSwitch(tense) {
+    const label = el('label');
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.id = 'tense-' + tense;
+    input.checked = store.tenses.includes(tense);
+    input.addEventListener('change', () => {
+      const chosen = C.TENSES.filter((t) => $('tense-' + t).checked);
+      if (!chosen.length) { input.checked = true; return; }   // at least one tense stays on
+      setTenses(chosen);
+    });
+    label.append(input, text(C.TENSE_LABELS[tense]));
+    return label;
+  }
+
+  function guideBody(tense) {
+    const guide = C.TENSE_GUIDE[tense];
+    const body = el('div', null, 'guide-body');
+    body.append(el('p', guide.use, 'use'));
+    const clues = el('p', null, 'clues');
+    clues.append(el('b', 'Clue words: '), text(guide.clues));
+    body.append(clues);
+    const list = el('dl');
+    for (const [spanish, english] of guide.examples) {
+      const dt = el('dt', spanish);
+      dt.lang = 'es';
+      list.append(dt, el('dd', english));
+    }
+    body.append(list, endingsTable(tense));
+    return body;
+  }
+
+  function endingsTable(tense) {
+    const table = el('table', null, 'chart');
+    const caption = el('caption', C.howOf(tense));
+    const head = el('tr');
+    head.append(el('th', ''), ...C.TYPES.map((type) => el('th', '-' + type.toUpperCase())));
+    const thead = el('thead');
+    thead.append(head);
+    const tbody = el('tbody');
+    for (const person of C.personsOf(tense)) {
+      const row = el('tr');
+      const th = el('th', C.personLabel(tense, person));
+      th.scope = 'row';
+      row.append(th);
+      for (const type of C.TYPES) {
+        const cell = C.cellOf(type, tense, person);
+        const stats = store.cells[C.keyOf({ type, tense, person })];
+        const td = el('td');
+        if (cell.pre) td.append(el('span', cell.pre, 'helper'));
+        td.append(text('-' + cell.ending));
+        if (stats && stats.seen) {
+          const share = stats.right / stats.seen;
+          td.className = share >= 0.85 ? 'high' : share >= 0.5 ? 'mid' : 'low';
+          td.append(el('small', stats.right + ' of ' + stats.seen));
+        } else {
+          td.append(el('small', 'new'));
+        }
+        row.append(td);
+      }
+      tbody.append(row);
+    }
+    table.append(caption, thead, tbody);
+    return table;
+  }
+
+  // One group per kind of tense: its switches, then one fold-out per tense.
+  function drawGuide() {
+    const open = new Set([...document.querySelectorAll('#groups details[open]')].map((d) => d.dataset.tense));
+    $('groups').replaceChildren(...C.GROUPS.map((group) => {
+      const section = el('section', null, 'group');
+      const tenses = C.TENSES.filter((t) => C.groupOf(t) === group);
+      const switches = el('div', null, 'tenses');
+      switches.append(...tenses.map(tenseSwitch));
+      section.append(el('h3', group), switches);
+      for (const tense of tenses) {
+        const details = el('details');
+        details.dataset.tense = tense;
+        details.open = open.has(tense);
+        const summary = el('summary');
+        summary.append(el('b', C.TENSE_LABELS[tense]), el('span', C.TENSE_GUIDE[tense].why));
+        details.append(summary, guideBody(tense));
+        section.append(details);
+      }
+      return section;
+    }));
+  }
+
+  let resetArmed = false;
+  function openChart() {
+    resetArmed = false;
+    $('reset').textContent = 'Reset progress';
+    drawGuide();
+    $('answer').blur();
+    $('chart').hidden = false;
+    $('close-chart').focus();
+  }
+  function closeChart() {
+    $('chart').hidden = true;
+    $('open-chart').focus();
+  }
+
+  function start(data) {
+    loadStore(data && data.store);
+    showStreak();
+    nextQuestion();
+
+    $('answer-form').addEventListener('submit', (event) => { event.preventDefault(); submit(); });
+
+    // Keep the keyboard up when a button under the input is tapped.
+    for (const id of ['accents', 'hint-btn', 'go-btn']) {
+      $(id).addEventListener('mousedown', (event) => event.preventDefault());
+    }
+    $('accents').addEventListener('click', (event) => {
+      const letter = event.target.closest('button');
+      const answer = $('answer');
+      if (!letter || phase !== 'ask') return;
+      const at = answer.selectionStart == null ? answer.value.length : answer.selectionStart;
+      const end = answer.selectionEnd == null ? at : answer.selectionEnd;
+      answer.setRangeText(letter.textContent, at, end, 'end');
+      answer.focus();
+    });
+    $('hint-btn').addEventListener('click', () => {
+      if (phase !== 'ask') return;
+      hintUsed = true;
+      showHint();
+      $('answer').focus();
+    });
+    $('answer').addEventListener('input', () => {
+      if (phase === 'marked') return;
+      $('marking').replaceChildren();
+    });
+    $('answer').addEventListener('beforeinput', (event) => {
+      // Once marked, typing starts nothing; Next (or return) moves on.
+      if (phase === 'marked' && event.inputType !== 'insertLineBreak') event.preventDefault();
+    });
+
+    $('open-chart').addEventListener('click', openChart);
+    $('close-chart').addEventListener('click', closeChart);
+    $('all-on').addEventListener('click', () => setTenses(C.TENSES));
+    $('basics-only').addEventListener('click', () => setTenses(C.BASIC_TENSES));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !$('chart').hidden) closeChart();
+    });
+    $('reset').addEventListener('click', () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        $('reset').textContent = 'Tap again to erase all progress';
+        return;
+      }
+      resetArmed = false;
+      store.cells = {};
+      store.streak = 0;
+      store.best = 0;
+      saveStore();
+      showStreak();
+      drawGuide();
+      $('reset').textContent = 'Progress erased';
+    });
+
+    const hot = self.claude && self.claude.hot;
+    if (hot && hot.snapshot) hot.snapshot(() => ({ store }));
+  }
+
+  const hot = self.claude && self.claude.hot;
+  if (hot && hot.ready) hot.ready(start);
+  else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
