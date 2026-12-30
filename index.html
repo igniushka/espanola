@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spanish verb endings game</title>
 <meta name="claude:search" content="A phone-sized practice game for Spanish verb conjugation. It shows an English phrase with one verb marked, and you type that verb in Spanish in the right tense and person; a hint shows the infinitive. Regular -ar, -er and -ir verbs in 16 tenses and moods, from the present to the subjunctive and commands, with a guide to what each tense is for and an endings chart that tints by how well you know each ending. Looks like a graph-paper exercise book marked in red pen. Also called a conjugation drill or verb trainer.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Verbos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f5f6f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10182b" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,500&display=swap">
@@ -746,6 +755,11 @@ summary span { font-size: 13px; color: var(--pencil); }
 
     const hot = self.claude && self.claude.hot;
     if (hot && hot.snapshot) hot.snapshot(() => ({ store }));
+  }
+
+  // Offline play when the page is served from a real site. Some hosts refuse this; the game works without it.
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* not allowed here */ }
   }
 
   const hot = self.claude && self.claude.hot;
