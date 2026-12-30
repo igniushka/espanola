@@ -271,3 +271,81 @@ test('every tense has a group, a recipe and a guide whose examples it can explai
     for (const [spanish, english] of guide.examples) assert.ok(spanish && english, tense);
   }
 });
+
+test('Latin America never asks vosotros, Spain does', () => {
+  assert.deepEqual(C.REGIONS, ['latam', 'spain']);
+  assert.deepEqual(C.personsOf('present'), [0, 1, 2, 3, 4]);
+  assert.deepEqual(C.personsOf('present', 'latam'), [0, 1, 2, 3, 4]);
+  assert.deepEqual(C.personsOf('present', 'spain'), [0, 1, 2, 3, 5, 4]);
+  assert.deepEqual(C.personsOf('imperative', 'spain'), [1, 2, 3, 5, 4]);
+  const cells = {};
+  const seen = { latam: new Set(), spain: new Set() };
+  for (const region of C.REGIONS) {
+    for (let i = 0; i < 600; i++) seen[region].add(C.pickCell(cells, C.TENSES, null, Math.random, region).person);
+  }
+  assert.ok(!seen.latam.has(5));
+  assert.ok(seen.spain.has(5));
+  for (let i = 0; i < 300; i++) assert.notEqual(C.pickCell(cells, C.TENSES, null, Math.random).person, 5);
+});
+
+test('conjugates vosotros in every tense', () => {
+  const forms = (inf) => Object.fromEntries(C.TENSES.map((t) => [t, C.conjugate(inf, t, 5)]));
+  assert.deepEqual(forms('hablar'), {
+    present: 'habláis', preterite: 'hablasteis', imperfect: 'hablabais', future: 'hablaréis', conditional: 'hablaríais',
+    progressive: 'estáis hablando', perfect: 'habéis hablado', pluperfect: 'habíais hablado',
+    futurePerfect: 'habréis hablado', conditionalPerfect: 'habríais hablado',
+    subjunctive: 'habléis', subjImperfect: 'hablarais', subjPerfect: 'hayáis hablado', subjPluperfect: 'hubierais hablado',
+    imperative: 'hablad', imperativeNeg: 'no habléis',
+  });
+  assert.deepEqual(forms('comer'), {
+    present: 'coméis', preterite: 'comisteis', imperfect: 'comíais', future: 'comeréis', conditional: 'comeríais',
+    progressive: 'estáis comiendo', perfect: 'habéis comido', pluperfect: 'habíais comido',
+    futurePerfect: 'habréis comido', conditionalPerfect: 'habríais comido',
+    subjunctive: 'comáis', subjImperfect: 'comierais', subjPerfect: 'hayáis comido', subjPluperfect: 'hubierais comido',
+    imperative: 'comed', imperativeNeg: 'no comáis',
+  });
+  assert.equal(C.conjugate('vivir', 'present', 5), 'vivís');
+  assert.equal(C.conjugate('vivir', 'preterite', 5), 'vivisteis');
+  assert.equal(C.conjugate('vivir', 'subjunctive', 5), 'viváis');
+  assert.equal(C.conjugate('vivir', 'imperative', 5), 'vivid');
+  assert.deepEqual(C.alternatives('hablar', 'subjImperfect', 5), ['hablaseis']);
+  assert.deepEqual(C.alternatives('comer', 'subjPluperfect', 5), ['hubieseis comido']);
+  assert.equal(C.personLabel('present', 5), 'vosotros');
+  assert.equal(C.personLabel('imperative', 5), 'vosotros');
+  assert.deepEqual(C.cellOf('ar', 'imperative', 5), { pre: '', ending: 'ad', whole: false });
+});
+
+test('Spain phrases say which "you all" is meant', () => {
+  for (const tense of C.TENSES) {
+    for (const type of C.TYPES) {
+      for (const person of C.personsOf(tense, 'spain')) {
+        for (let n = 0; n < 8; n++) {
+          const it = C.buildItem({ type, tense, person }, Math.random, 'spain');
+          assert.equal(it.answer, C.conjugate(it.inf, tense, person));
+          const phrase = it.before + it.verb + it.after;
+          assert.match(phrase, /^[A-Z].*[.!]$/, phrase);
+          assert.doesNotMatch(phrase, /\s{2,}|undefined|\s[,.!]/, phrase);
+          assert.equal(C.check(it.answer, it, false), 'correct');
+          if (person === 5) assert.equal(it.note, 'vosotros');
+          if (person === 4) assert.ok(['', 'ustedes (formal)'].includes(it.note), it.note);
+        }
+      }
+    }
+  }
+  const friends = C.buildItem({ type: 'ar', tense: 'present', person: 5 }, () => 0, 'spain');
+  assert.equal(friends.before + friends.verb + friends.after, 'You all speak with Ana every day.');
+  assert.equal(friends.answer, 'habláis');
+  const go = C.buildItem({ type: 'ar', tense: 'imperative', person: 5 }, () => 0, 'spain');
+  assert.equal(go.before + go.verb + go.after, 'Speak with Ana!');
+  assert.equal(go.answer, 'hablad');
+  const latam = new Set();
+  for (let i = 0; i < 80; i++) latam.add(C.buildItem({ type: 'ar', tense: 'present', person: 4 }, Math.random, 'latam').note);
+  assert.deepEqual([...latam].sort(), ['', 'ustedes']);
+});
+
+test('regions have labels, notes and guide remarks', () => {
+  for (const region of C.REGIONS) assert.ok(C.REGION_LABELS[region] && C.REGION_NOTES[region], region);
+  assert.ok(C.TENSE_GUIDE.perfect.regional.latam && C.TENSE_GUIDE.perfect.regional.spain);
+  assert.ok(C.TENSE_GUIDE.preterite.regional.latam && C.TENSE_GUIDE.preterite.regional.spain);
+  assert.match(C.TENSE_GUIDE.imperative.regional.spain, /hablad/);
+});

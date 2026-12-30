@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spanish verb endings game</title>
-<meta name="claude:search" content="A phone-sized practice game for Spanish verb conjugation. It shows an English phrase with one verb marked, and you type that verb in Spanish in the right tense and person; a hint shows the infinitive. Regular -ar, -er and -ir verbs in 16 tenses and moods, from the present to the subjunctive and commands, with a guide to what each tense is for and an endings chart that tints by how well you know each ending. Looks like a graph-paper exercise book marked in red pen. Also called a conjugation drill or verb trainer.">
+<meta name="claude:search" content="A phone-sized practice game for Spanish verb conjugation. It shows an English phrase with one verb marked, and you type that verb in Spanish in the right tense and person; a hint shows the infinitive. Regular -ar, -er and -ir verbs in 16 tenses and moods, from the present to the subjunctive and commands, in Latin American Spanish or Spain's Spanish with vosotros, with a guide to what each tense is for and an endings chart that tints by how well you know each ending. Looks like a graph-paper exercise book marked in red pen. Also called a conjugation drill or verb trainer.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -330,6 +330,21 @@ form { display: flex; flex-direction: column; gap: 8px; margin: 0; }
   overflow-wrap: anywhere;
 }
 .quick { display: flex; gap: 8px; }
+.region { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.region legend {
+  padding: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pencil);
+}
+.sheet .guide-body .regional {
+  margin: 0 0 10px;
+  padding-left: 9px;
+  border-left: 3px solid var(--marker);
+  color: var(--ink);
+}
 #groups { display: flex; flex-direction: column; gap: 22px; }
 .group { display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 2px solid var(--ink); }
 .group h3 { margin: 0; color: var(--ink); font-size: 13px; }
@@ -419,6 +434,14 @@ summary span { font-size: 13px; color: var(--pencil); }
       <h2 id="chart-title">Tenses and endings</h2>
       <button type="button" class="quiet" id="close-chart">Back to game</button>
     </div>
+    <fieldset class="region">
+      <legend>Spanish from</legend>
+      <div class="tenses">
+        <label><input type="radio" name="region" id="region-latam" value="latam" checked>Latin America</label>
+        <label><input type="radio" name="region" id="region-spain" value="spain">Spain</label>
+      </div>
+      <p id="region-note"></p>
+    </fieldset>
     <p>Tick a tense to put it in play. Tap its name to see what it is for, examples, and how well you know each ending.</p>
     <div class="quick">
       <button type="button" class="quiet" id="basics-only">Basics only</button>
@@ -444,7 +467,7 @@ summary span { font-size: 13px; color: var(--pencil); }
   const $ = (id) => document.getElementById(id);
   const STORE_KEY = 'verbos.v1';
 
-  let store = { tenses: C.BASIC_TENSES.slice(), cells: {}, streak: 0, best: 0 };
+  let store = { region: 'latam', tenses: C.BASIC_TENSES.slice(), cells: {}, streak: 0, best: 0 };
   let item = null;
   let phase = 'ask';        // 'ask' while typing, 'marked' once the answer is final
   let hintShown = false;
@@ -459,6 +482,7 @@ summary span { font-size: 13px; color: var(--pencil); }
     if (!saved || typeof saved !== 'object') return;
     const tenses = Array.isArray(saved.tenses) ? saved.tenses.filter((t) => C.TENSES.includes(t)) : [];
     store = {
+      region: C.REGIONS.includes(saved.region) ? saved.region : 'latam',
       tenses: tenses.length ? tenses : C.BASIC_TENSES.slice(),
       cells: saved.cells && typeof saved.cells === 'object' ? saved.cells : {},
       streak: saved.streak | 0,
@@ -513,7 +537,8 @@ summary span { font-size: 13px; color: var(--pencil); }
 
   function nextQuestion() {
     const lastKey = item ? C.keyOf(item) : null;
-    item = C.buildItem(C.pickCell(store.cells, store.tenses, lastKey, Math.random), Math.random);
+    const cell = C.pickCell(store.cells, store.tenses, lastKey, Math.random, store.region);
+    item = C.buildItem(cell, Math.random, store.region);
     phase = 'ask';
     hintShown = false;
     hintUsed = false;
@@ -621,7 +646,14 @@ summary span { font-size: 13px; color: var(--pencil); }
       dt.lang = 'es';
       list.append(dt, el('dd', english));
     }
-    body.append(list, endingsTable(tense));
+    body.append(list);
+    const regional = guide.regional && guide.regional[store.region];
+    if (regional) {
+      const remark = el('p', null, 'regional');
+      remark.append(el('b', 'In ' + C.REGION_LABELS[store.region] + ': '), text(regional));
+      body.append(remark);
+    }
+    body.append(endingsTable(tense));
     return body;
   }
 
@@ -633,7 +665,7 @@ summary span { font-size: 13px; color: var(--pencil); }
     const thead = el('thead');
     thead.append(head);
     const tbody = el('tbody');
-    for (const person of C.personsOf(tense)) {
+    for (const person of C.personsOf(tense, store.region)) {
       const row = el('tr');
       const th = el('th', C.personLabel(tense, person));
       th.scope = 'row';
@@ -681,10 +713,25 @@ summary span { font-size: 13px; color: var(--pencil); }
     }));
   }
 
+  function showRegion() {
+    for (const region of C.REGIONS) $('region-' + region).checked = store.region === region;
+    $('region-note').textContent = C.REGION_NOTES[store.region];
+  }
+
+  function setRegion(region) {
+    if (!C.REGIONS.includes(region) || region === store.region) return;
+    store.region = region;
+    saveStore();
+    showRegion();
+    drawGuide();
+    if (phase === 'ask') nextQuestion();   // the waiting question may not exist in the other region
+  }
+
   let resetArmed = false;
   function openChart() {
     resetArmed = false;
     $('reset').textContent = 'Reset progress';
+    showRegion();
     drawGuide();
     $('answer').blur();
     $('chart').hidden = false;
@@ -732,6 +779,9 @@ summary span { font-size: 13px; color: var(--pencil); }
 
     $('open-chart').addEventListener('click', openChart);
     $('close-chart').addEventListener('click', closeChart);
+    for (const region of C.REGIONS) {
+      $('region-' + region).addEventListener('change', (event) => { if (event.target.checked) setRegion(region); });
+    }
     $('all-on').addEventListener('click', () => setTenses(C.TENSES));
     $('basics-only').addEventListener('click', () => setTenses(C.BASIC_TENSES));
     document.addEventListener('keydown', (event) => {

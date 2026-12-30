@@ -5,9 +5,16 @@
   'use strict';
 
   const TYPES = ['ar', 'er', 'ir'];
-  // Person index: 0 yo, 1 tú, 2 él/ella (usted in commands), 3 nosotros, 4 ellos/ustedes. No vosotros.
-  const PERSON_LABELS = ['yo', 'tú', 'él / ella', 'nosotros', 'ellos / uds.'];
-  const COMMAND_PERSON_LABELS = ['', 'tú', 'usted', 'nosotros', 'ustedes'];
+  // Person index: 0 yo, 1 tú, 2 él/ella (usted in commands), 3 nosotros, 4 ellos/ustedes, 5 vosotros.
+  // Vosotros is only asked when the region is Spain; Latin America says ustedes to every "you all".
+  const PERSON_LABELS = ['yo', 'tú', 'él / ella', 'nosotros', 'ellos / uds.', 'vosotros'];
+  const COMMAND_PERSON_LABELS = ['', 'tú', 'usted', 'nosotros', 'ustedes', 'vosotros'];
+  const REGIONS = ['latam', 'spain'];
+  const REGION_LABELS = { latam: 'Latin America', spain: 'Spain' };
+  const REGION_NOTES = {
+    latam: '"You all" is always ustedes. Vosotros is not used, so it is not asked.',
+    spain: '"You all" among friends is vosotros, which gets its own row in every table. Ustedes is the formal "you all".',
+  };
 
   function typeOf(inf) {
     return inf.slice(-2);
@@ -18,28 +25,32 @@
   const same = (ar, erIr) => ({ ar, er: erIr, ir: erIr });
   const ENDINGS = {
     present: {
-      ar: ['o', 'as', 'a', 'amos', 'an'],
-      er: ['o', 'es', 'e', 'emos', 'en'],
-      ir: ['o', 'es', 'e', 'imos', 'en'],
+      ar: ['o', 'as', 'a', 'amos', 'an', 'áis'],
+      er: ['o', 'es', 'e', 'emos', 'en', 'éis'],
+      ir: ['o', 'es', 'e', 'imos', 'en', 'ís'],
     },
-    preterite: same(['é', 'aste', 'ó', 'amos', 'aron'], ['í', 'iste', 'ió', 'imos', 'ieron']),
-    imperfect: same(['aba', 'abas', 'aba', 'ábamos', 'aban'], ['ía', 'ías', 'ía', 'íamos', 'ían']),
-    subjunctive: same(['e', 'es', 'e', 'emos', 'en'], ['a', 'as', 'a', 'amos', 'an']),
-    subjImperfect: same(['ara', 'aras', 'ara', 'áramos', 'aran'], ['iera', 'ieras', 'iera', 'iéramos', 'ieran']),
-    subjImperfectSe: same(['ase', 'ases', 'ase', 'ásemos', 'asen'], ['iese', 'ieses', 'iese', 'iésemos', 'iesen']),
+    preterite: same(['é', 'aste', 'ó', 'amos', 'aron', 'asteis'], ['í', 'iste', 'ió', 'imos', 'ieron', 'isteis']),
+    imperfect: same(['aba', 'abas', 'aba', 'ábamos', 'aban', 'abais'], ['ía', 'ías', 'ía', 'íamos', 'ían', 'íais']),
+    subjunctive: same(['e', 'es', 'e', 'emos', 'en', 'éis'], ['a', 'as', 'a', 'amos', 'an', 'áis']),
+    subjImperfect: same(
+      ['ara', 'aras', 'ara', 'áramos', 'aran', 'arais'], ['iera', 'ieras', 'iera', 'iéramos', 'ieran', 'ierais']),
+    subjImperfectSe: same(
+      ['ase', 'ases', 'ase', 'ásemos', 'asen', 'aseis'], ['iese', 'ieses', 'iese', 'iésemos', 'iesen', 'ieseis']),
     // Future and conditional keep the whole infinitive, same endings for all three types.
-    future: ['é', 'ás', 'á', 'emos', 'án'],
-    conditional: ['ía', 'ías', 'ía', 'íamos', 'ían'],
+    future: ['é', 'ás', 'á', 'emos', 'án', 'éis'],
+    conditional: ['ía', 'ías', 'ía', 'íamos', 'ían', 'íais'],
+    // The one command with an ending of its own: vosotros swaps the infinitive's -r for -d.
+    vosotrosCommand: { ar: 'ad', er: 'ed', ir: 'id' },
   };
   const HELPERS = {
-    progressive: ['estoy', 'estás', 'está', 'estamos', 'están'],
-    perfect: ['he', 'has', 'ha', 'hemos', 'han'],
-    pluperfect: ['había', 'habías', 'había', 'habíamos', 'habían'],
-    futurePerfect: ['habré', 'habrás', 'habrá', 'habremos', 'habrán'],
-    conditionalPerfect: ['habría', 'habrías', 'habría', 'habríamos', 'habrían'],
-    subjPerfect: ['haya', 'hayas', 'haya', 'hayamos', 'hayan'],
-    subjPluperfect: ['hubiera', 'hubieras', 'hubiera', 'hubiéramos', 'hubieran'],
-    subjPluperfectSe: ['hubiese', 'hubieses', 'hubiese', 'hubiésemos', 'hubiesen'],
+    progressive: ['estoy', 'estás', 'está', 'estamos', 'están', 'estáis'],
+    perfect: ['he', 'has', 'ha', 'hemos', 'han', 'habéis'],
+    pluperfect: ['había', 'habías', 'había', 'habíamos', 'habían', 'habíais'],
+    futurePerfect: ['habré', 'habrás', 'habrá', 'habremos', 'habrán', 'habréis'],
+    conditionalPerfect: ['habría', 'habrías', 'habría', 'habríamos', 'habrían', 'habríais'],
+    subjPerfect: ['haya', 'hayas', 'haya', 'hayamos', 'hayan', 'hayáis'],
+    subjPluperfect: ['hubiera', 'hubieras', 'hubiera', 'hubiéramos', 'hubieran', 'hubierais'],
+    subjPluperfectSe: ['hubiese', 'hubieses', 'hubiese', 'hubiésemos', 'hubiesen', 'hubieseis'],
   };
 
   const dropAdd = (table) => (inf, p) => ({ pre: '', stem: inf.slice(0, -2), ending: table[typeOf(inf)][p] });
@@ -48,7 +59,11 @@
     pre: helper[p] + ' ', stem: inf.slice(0, -2), ending: typeOf(inf) === 'ar' ? 'ado' : 'ido',
   });
   const command = (negative) => (inf, p) => {
-    // Affirmative tú borrows the él form of the present; everything else is the present subjunctive.
+    // Affirmative tú borrows the él form of the present, affirmative vosotros has its own -d ending;
+    // everything else is the present subjunctive.
+    if (!negative && p === 5) {
+      return { pre: '', stem: inf.slice(0, -2), ending: ENDINGS.vosotrosCommand[typeOf(inf)] };
+    }
     const table = !negative && p === 1 ? ENDINGS.present : ENDINGS.subjunctive;
     const person = !negative && p === 1 ? 2 : p;
     return { pre: negative ? 'no ' : '', stem: inf.slice(0, -2), ending: table[typeOf(inf)][person] };
@@ -94,7 +109,11 @@
   const BASIC_TENSES = ['present', 'preterite', 'imperfect', 'future'];
 
   const groupOf = (tense) => DEFS[tense].group;
-  const personsOf = (tense) => DEFS[tense].persons || ALL;
+  // In table order: vosotros sits between nosotros and ellos.
+  function personsOf(tense, region) {
+    const persons = DEFS[tense].persons || ALL;
+    return region === 'spain' ? [...persons.filter((p) => p !== 4), 5, 4] : persons;
+  }
   const isCommand = (tense) => DEFS[tense].group === 'Commands';
   const personLabel = (tense, person) => (isCommand(tense) ? COMMAND_PERSON_LABELS : PERSON_LABELS)[person];
 
@@ -125,7 +144,7 @@
 
   // What a chart cell shows: the helper word, if any, and the ending.
   function cellOf(type, tense, person) {
-    if (!personsOf(tense).includes(person)) return null;
+    if (!personsOf(tense, 'spain').includes(person)) return null;
     const p = parts('xx' + type, tense, person);
     return { pre: p.pre.trim(), ending: p.ending, whole: !!DEFS[tense].whole };
   }
@@ -198,8 +217,11 @@
     [{ en: 'He' }, { en: 'She' }, { en: 'Ana' }, { en: 'My brother' }],
     [{ en: 'We' }, { en: 'Ana and I' }],
     [{ en: 'They' }, { en: 'You all', note: 'ustedes' }, { en: 'My friends' }],
+    [{ en: 'You all', note: 'vosotros' }],
   ];
-  const COMMAND_NOTES = ['', 'tú', 'usted', '', 'ustedes'];
+  const COMMAND_NOTES = ['', 'tú', 'usted', '', 'ustedes', 'vosotros'];
+  // In Spain ustedes is the formal "you all", so the phrase has to say which one is meant.
+  const youNote = (note, region) => (region === 'spain' && note === 'ustedes' ? 'ustedes (formal)' : note);
 
   // What surrounds the verb in English so the tense can be read from the phrase.
   // cue: the Spanish words that come before the verb, shown when English alone cannot signal the mood.
@@ -250,7 +272,7 @@
     return base + 'ing';
   }
 
-  const BE = ['am', 'are', 'is', 'are', 'are'];
+  const BE = ['am', 'are', 'is', 'are', 'are', 'are'];
   const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
   function englishVerb(verb, tense, person) {
@@ -276,7 +298,7 @@
     return list[Math.min(list.length - 1, Math.floor(rng() * list.length))];
   }
 
-  function buildItem(cell, rng) {
+  function buildItem(cell, rng, region) {
     const { type, tense, person } = cell;
     const verb = choose(verbsFor(type, tense), rng);
     const frame = choose(FRAMES[tense], rng);
@@ -285,14 +307,14 @@
     const split = parts(verb.inf, tense, person);
 
     let before = '';
-    let note = COMMAND_NOTES[person];
+    let note = youNote(COMMAND_NOTES[person], region);
     if (!isCommand(tense)) {
       const subject = choose(SUBJECTS[person], rng);
       // "I" and names keep their capital after a lead-in; "He", "We", "My…" do not.
       const keepsCapital = subject.en === 'I' || subject.en.startsWith('Ana');
       const who = lead && !keepsCapital ? subject.en[0].toLowerCase() + subject.en.slice(1) : subject.en;
       before = lead + who + ' ';
-      note = subject.note || '';
+      note = youNote(subject.note || '', region);
     }
     return {
       inf: verb.inf, type, tense, person,
@@ -363,13 +385,13 @@
     return cell;
   }
 
-  function pickCell(cells, tenses, lastKey, rng) {
+  function pickCell(cells, tenses, lastKey, rng, region) {
     const enabled = TENSES.filter((t) => tenses.includes(t));
     const pool = [];
     let total = 0;
     for (const tense of enabled.length ? enabled : ['present']) {
       for (const type of TYPES) {
-        for (const person of personsOf(tense)) {
+        for (const person of personsOf(tense, region)) {
           const cell = { type, tense, person };
           const key = keyOf(cell);
           if (key === lastKey) continue;
@@ -408,6 +430,10 @@
         ['Ayer compré pan.', 'Yesterday I bought bread.'],
         ['Vivieron dos años en Madrid.', 'They lived in Madrid for two years. (They no longer do.)'],
       ],
+      regional: {
+        latam: 'The preterite is also the usual choice for things that happened today: "Hoy comí pescado."',
+        spain: 'Things that happened today or this week usually take the present perfect instead: "Hoy he comido pescado."',
+      },
     },
     imperfect: {
       why: 'used to, or background in the past',
@@ -453,6 +479,10 @@
         ['Hoy he comido pescado.', 'Today I have eaten fish.'],
         ['¿Has visitado el museo?', 'Have you visited the museum?'],
       ],
+      regional: {
+        latam: 'People often say this with the preterite instead: "Hoy comí pescado." Both are understood everywhere.',
+        spain: 'This is the everyday tense for anything in a stretch of time that is not over: today, this week, this year.',
+      },
     },
     pluperfect: {
       why: 'had happened before another past moment',
@@ -525,6 +555,10 @@
         ['¡Habla con Ana!', 'Speak with Ana! (to one friend)'],
         ['¡Comamos!', "Let's eat!"],
       ],
+      regional: {
+        latam: 'To several people, always use the ustedes form: "¡Hablen!"',
+        spain: 'To several friends, use vosotros: swap the -r of the infinitive for -d (hablad, comed, vivid). Ustedes (hablen) is formal.',
+      },
     },
     imperativeNeg: {
       why: 'telling someone not to do it',
@@ -534,11 +568,15 @@
         ['¡No hables!', "Don't speak! (to one friend)"],
         ['No abran las ventanas.', "Don't open the windows. (to several people)"],
       ],
+      regional: {
+        spain: 'To several friends, use vosotros here too: no habléis, no comáis, no abráis.',
+      },
     },
   };
 
   const api = {
     TENSES, TENSE_LABELS, TENSE_GUIDE, GROUPS, BASIC_TENSES, TYPES, PERSON_LABELS, VERBS,
+    REGIONS, REGION_LABELS, REGION_NOTES,
     groupOf, personsOf, personLabel, howOf, isCommand, cellOf, verbsFor,
     conjugate, parts, alternatives, thirdPerson, ingForm, buildItem, check,
     keyOf, weightOf, grade, pickCell,
