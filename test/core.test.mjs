@@ -371,3 +371,136 @@ test('the verb list is large, unique and its English forms are spelled right', (
   assert.equal(C.conjugate('pulir', 'progressive', 0), 'estoy puliendo');
   assert.equal(C.conjugate('manejar', 'subjunctive', 1), 'manejes');
 });
+
+test('irregular verbs conjugate correctly', () => {
+  const row = (inf, tense) => [0, 1, 2, 3, 4, 5].map((p) => C.conjugate(inf, tense, p));
+  assert.deepEqual(row('ser', 'present'), ['soy', 'eres', 'es', 'somos', 'son', 'sois']);
+  assert.deepEqual(row('ir', 'preterite'), ['fui', 'fuiste', 'fue', 'fuimos', 'fueron', 'fuisteis']);
+  assert.deepEqual(row('tener', 'present'), ['tengo', 'tienes', 'tiene', 'tenemos', 'tienen', 'tenéis']);
+  assert.deepEqual(row('tener', 'preterite'), ['tuve', 'tuviste', 'tuvo', 'tuvimos', 'tuvieron', 'tuvisteis']);
+  assert.deepEqual(row('tener', 'future'), ['tendré', 'tendrás', 'tendrá', 'tendremos', 'tendrán', 'tendréis']);
+  assert.deepEqual(row('tener', 'subjunctive'), ['tenga', 'tengas', 'tenga', 'tengamos', 'tengan', 'tengáis']);
+  assert.deepEqual(row('decir', 'preterite'), ['dije', 'dijiste', 'dijo', 'dijimos', 'dijeron', 'dijisteis']);
+  assert.deepEqual(row('hacer', 'preterite'), ['hice', 'hiciste', 'hizo', 'hicimos', 'hicieron', 'hicisteis']);
+  assert.deepEqual(row('pedir', 'present'), ['pido', 'pides', 'pide', 'pedimos', 'piden', 'pedís']);
+  assert.deepEqual(row('pedir', 'preterite'), ['pedí', 'pediste', 'pidió', 'pedimos', 'pidieron', 'pedisteis']);
+  assert.deepEqual(row('dormir', 'subjunctive'), ['duerma', 'duermas', 'duerma', 'durmamos', 'duerman', 'durmáis']);
+  assert.deepEqual(row('jugar', 'subjunctive'), ['juegue', 'juegues', 'juegue', 'juguemos', 'jueguen', 'juguéis']);
+  assert.deepEqual(row('seguir', 'present'), ['sigo', 'sigues', 'sigue', 'seguimos', 'siguen', 'seguís']);
+  assert.deepEqual(row('estar', 'subjunctive'), ['esté', 'estés', 'esté', 'estemos', 'estén', 'estéis']);
+  assert.deepEqual(row('dar', 'subjunctive'), ['dé', 'des', 'dé', 'demos', 'den', 'deis']);
+  assert.deepEqual(row('ir', 'imperfect'), ['iba', 'ibas', 'iba', 'íbamos', 'iban', 'ibais']);
+  assert.deepEqual(row('tener', 'subjImperfect'),
+    ['tuviera', 'tuvieras', 'tuviera', 'tuviéramos', 'tuvieran', 'tuvierais']);
+  assert.deepEqual(row('querer', 'present'), ['quiero', 'quieres', 'quiere', 'queremos', 'quieren', 'queréis']);
+  assert.deepEqual(row('conocer', 'subjunctive').slice(0, 2), ['conozca', 'conozcas']);
+  const one = {
+    'buscar preterite 0': 'busqué', 'llegar preterite 0': 'llegué', 'empezar preterite 0': 'empecé',
+    'pagar subjunctive 2': 'pague', 'sacar imperativeNeg 1': 'no saques', 'tocar preterite 2': 'tocó',
+    'leer preterite 2': 'leyó', 'leer progressive 0': 'estoy leyendo', 'creer perfect 0': 'he creído',
+    'hacer perfect 2': 'ha hecho', 'decir pluperfect 0': 'había dicho', 'poner futurePerfect 0': 'habré puesto',
+    'ver subjPerfect 0': 'haya visto', 'volver conditionalPerfect 0': 'habría vuelto', 'traer perfect 0': 'he traído',
+    'dormir progressive 2': 'está durmiendo', 'pedir progressive 0': 'estoy pidiendo', 'ir progressive 0': 'estoy yendo',
+    'venir progressive 0': 'estoy viniendo', 'decir progressive 0': 'estoy diciendo', 'traer progressive 0': 'estoy trayendo',
+    'tener imperative 1': 'ten', 'poner imperative 1': 'pon', 'salir imperative 1': 'sal', 'venir imperative 1': 'ven',
+    'hacer imperative 1': 'haz', 'decir imperative 1': 'di', 'ser imperative 1': 'sé', 'ir imperative 1': 've',
+    'ir imperative 3': 'vamos', 'ir imperative 5': 'id', 'ser imperative 5': 'sed', 'pedir imperative 1': 'pide',
+    'ir imperativeNeg 3': 'no vayamos', 'hacer imperative 2': 'haga', 'volver imperative 4': 'vuelvan',
+    'saber present 0': 'sé', 'saber subjunctive 0': 'sepa', 'saber preterite 2': 'supo', 'saber future 0': 'sabré',
+    'querer preterite 0': 'quise', 'querer conditional 0': 'querría', 'venir future 2': 'vendrá',
+    'salir present 0': 'salgo', 'salir future 0': 'saldré', 'poner preterite 4': 'pusieron', 'hacer conditional 0': 'haría',
+    'decir future 0': 'diré', 'traer preterite 4': 'trajeron', 'traducir preterite 4': 'tradujeron',
+    'traducir present 0': 'traduzco', 'ser imperfect 3': 'éramos', 'ver imperfect 0': 'veía', 'ver preterite 2': 'vio',
+    'dar preterite 2': 'dio', 'ser subjImperfect 3': 'fuéramos', 'decir subjImperfect 0': 'dijera',
+    'estar preterite 0': 'estuve', 'estar present 1': 'estás', 'preferir preterite 2': 'prefirió',
+    'servir subjunctive 3': 'sirvamos', 'repetir present 4': 'repiten', 'encontrar present 0': 'encuentro',
+    'entender present 1': 'entiendes', 'cerrar imperative 1': 'cierra', 'contar present 2': 'cuenta',
+    'mostrar subjunctive 0': 'muestre', 'recordar present 3': 'recordamos', 'perder present 4': 'pierden',
+    'pensar present 0': 'pienso', 'conocer present 0': 'conozco', 'conocer present 1': 'conoces',
+    'ser subjPluperfect 0': 'hubiera sido', 'volver present 5': 'volvéis', 'seguir subjunctive 5': 'sigáis',
+  };
+  for (const [key, expected] of Object.entries(one)) {
+    const [inf, tense, person] = key.split(' ');
+    assert.equal(C.conjugate(inf, tense, Number(person)), expected, key);
+  }
+  assert.deepEqual(C.alternatives('ir', 'imperative', 3), ['vayamos']);
+  assert.deepEqual(C.alternatives('tener', 'subjImperfect', 3), ['tuviésemos']);
+  assert.deepEqual(C.alternatives('hacer', 'subjPluperfect', 0), ['hubiese hecho']);
+  assert.deepEqual(C.alternatives('tener', 'present', 0), []);
+});
+
+test('irregular verbs build sound phrases in every tense they allow', () => {
+  const regular = new Set(C.VERBS.map((v) => v.inf));
+  assert.ok(C.IRREGULAR_VERBS.length >= 40);
+  for (const v of C.IRREGULAR_VERBS) assert.ok(!regular.has(v.inf), v.inf + ' is in both lists');
+  const seen = new Set();
+  for (const tense of C.TENSES) {
+    for (const person of C.personsOf(tense, 'spain')) {
+      for (let n = 0; n < 150; n++) {
+        const it = C.buildItem({ type: 'irr', tense, person }, Math.random, 'spain');
+        seen.add(it.inf);
+        assert.equal(it.irregular, true);
+        assert.equal(it.answer, C.conjugate(it.inf, tense, person));
+        const phrase = it.before + it.verb + it.after;
+        assert.match(phrase, /^[A-Z].*[.!]$/, phrase);
+        assert.doesNotMatch(phrase, /\s{2,}|undefined|null|\s[,.!]/, phrase);
+        assert.doesNotMatch(it.answer, /undefined|null/, it.inf + ' ' + tense);
+        assert.equal(C.check(it.answer, it, false), 'correct');
+        for (const alt of it.alternatives) assert.equal(C.check(alt, it, false), 'correct');
+        const verb = C.IRREGULAR_VERBS.find((v) => v.inf === it.inf);
+        assert.ok(!verb.skip.includes(tense), it.inf + ' ' + tense);
+      }
+    }
+  }
+  assert.equal(seen.size, C.IRREGULAR_VERBS.length);
+  const fixed = (inf, tense, person) => {
+    const index = C.verbsFor('irr', tense).findIndex((v) => v.inf === inf);
+    const count = C.verbsFor('irr', tense).length;
+    let calls = 0;
+    const it = C.buildItem({ type: 'irr', tense, person }, () => (calls++ === 0 ? (index + 0.5) / count : 0), 'latam');
+    return it.before + it.verb + it.after;
+  };
+  assert.equal(fixed('ser', 'present', 2), 'He is the first to arrive every day.');
+  assert.equal(fixed('ser', 'preterite', 0), 'I was the first to arrive yesterday.');
+  assert.equal(fixed('estar', 'preterite', 4), 'They were at home yesterday.');
+  assert.equal(fixed('tener', 'present', 2), 'He has patience every day.');
+  assert.equal(fixed('salir', 'present', 2), 'He goes out with friends every day.');
+  assert.equal(fixed('salir', 'progressive', 0), 'I am going out with friends right now.');
+  assert.equal(fixed('buscar', 'preterite', 0), 'I looked for the keys yesterday.');
+  assert.equal(fixed('poner', 'progressive', 0), 'I am putting the keys on the table right now.');
+  assert.equal(fixed('ir', 'imperative', 3), "Let's go to the beach!");
+});
+
+test('marking knows every form of an irregular verb', () => {
+  const ser = C.buildItem({ type: 'irr', tense: 'preterite', person: 0 }, () => 0, 'latam');
+  assert.equal(ser.inf, 'ser');
+  assert.equal(ser.answer, 'fui');
+  assert.equal(C.check('fui', ser, false), 'correct');
+  assert.equal(C.check('era', ser, false), 'wrong');        // ser, wrong tense
+  assert.equal(C.check('soy', ser, false), 'wrong');
+  assert.equal(C.check('estuve', ser, false), 'otherVerb'); // estar: show the hint, try again
+  assert.equal(C.check('estuve', ser, true), 'wrong');
+  const tener = { ...ser, inf: 'tener', answer: 'tuvo', alternatives: [] };
+  assert.equal(C.check('tenió', tener, false), 'wrong');
+  assert.equal(C.check('túvo', tener, false), 'accent');
+});
+
+test('the kinds switch decides whether irregular verbs are asked', () => {
+  assert.deepEqual(C.KINDS, ['regular', 'irregular']);
+  const draw = (kinds) => {
+    const types = new Set();
+    for (let i = 0; i < 800; i++) types.add(C.pickCell({}, C.TENSES, null, Math.random, 'latam', kinds).type);
+    return [...types].sort();
+  };
+  assert.deepEqual(draw(undefined), ['ar', 'er', 'ir']);
+  assert.deepEqual(draw(['regular']), ['ar', 'er', 'ir']);
+  assert.deepEqual(draw(['irregular']), ['irr']);
+  assert.deepEqual(draw(['regular', 'irregular']), ['ar', 'er', 'ir', 'irr']);
+  assert.deepEqual(draw([]), ['ar', 'er', 'ir']);
+  let irregular = 0;
+  for (let i = 0; i < 4000; i++) {
+    if (C.pickCell({}, ['present'], null, Math.random, 'latam', C.KINDS).type === 'irr') irregular++;
+  }
+  assert.ok(irregular > 1700 && irregular < 2300, String(irregular));
+  assert.equal(C.keyOf({ type: 'irr', tense: 'present', person: 0 }), 'irr|present|0');
+});

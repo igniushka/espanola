@@ -127,6 +127,7 @@
   }
 
   function parts(inf, tense, person) {
+    if (IRREGULAR[inf]) return irregularParts(IRREGULAR[inf], tense, person, false);
     return DEFS[tense].form(inf, person);
   }
 
@@ -137,6 +138,7 @@
 
   // Other spellings that are just as right (the -se subjunctive).
   function alternatives(inf, tense, person) {
+    if (IRREGULAR[inf]) return irregularAlternatives(IRREGULAR[inf], tense, person);
     if (!DEFS[tense].alt) return [];
     const p = DEFS[tense].alt(inf, person);
     return [p.pre + p.stem + p.ending];
@@ -258,7 +260,237 @@
   // Regular everywhere except the participle (escrito, abierto, roto…), so the haber tenses skip them.
   const IRREGULAR_PARTICIPLE = new Set(['escribir', 'abrir', 'romper', 'descubrir', 'describir', 'imprimir']);
 
+  // ---- Irregular verbs -----------------------------------------------------
+
+  // Each one names only what is irregular about it; everything else follows the regular tables.
+  //   change      stem vowel change in the present "boot" (yo, tú, él, ellos): ie, ue, i, or uue (jugar)
+  //   yo          the yo form of the present, when it is odd (tengo); the present subjunctive grows from it
+  //   present, preterite, imperfect, subj   all six forms, in person-index order
+  //   pretStem    strong preterite stem (tuv-): takes -e, -iste, -o, -imos, -ieron, -isteis
+  //   futStem     stem of the future and conditional (tendr-)
+  //   subjStem    stem of the present subjunctive when it does not come from yo (sep-)
+  //   gerund, participle, tu (the tú command)
+  //   skip        tenses where the English phrase would not make sense
+  //   be          the English verb is "to be"; s is an odd English he/she form
+  // Spelling changes that only keep the sound (busqué, llegué, empecé, sigo) are worked out by fuse().
+  const STATIVE = ['progressive', 'imperative', 'imperativeNeg'];
+  const SER_PRETERITE = ['fui', 'fuiste', 'fue', 'fuimos', 'fueron', 'fuisteis'];
+  const IRREGULAR_VERBS = [
+    ['ser', 'be', 'was', 'been', 'the first to arrive', 'the last to leave', {
+      be: true, skip: ['progressive'], tu: 'sé', subjStem: 'se',
+      present: ['soy', 'eres', 'es', 'somos', 'son', 'sois'], preterite: SER_PRETERITE,
+      imperfect: ['era', 'eras', 'era', 'éramos', 'eran', 'erais'],
+    }],
+    ['estar', 'be', 'was', 'been', 'at home', 'in the office', {
+      be: true, skip: STATIVE, pretStem: 'estuv',
+      present: ['estoy', 'estás', 'está', 'estamos', 'están', 'estáis'],
+      subj: ['esté', 'estés', 'esté', 'estemos', 'estén', 'estéis'],
+    }],
+    ['ir', 'go', 'went', 'gone', 'to the beach', 'to the market', {
+      tu: 've', subjStem: 'vay', gerund: 'yendo', letsGo: 'vamos',
+      present: ['voy', 'vas', 'va', 'vamos', 'van', 'vais'], preterite: SER_PRETERITE,
+      imperfect: ['iba', 'ibas', 'iba', 'íbamos', 'iban', 'ibais'],
+    }],
+    ['tener', 'have', 'had', 'had', 'patience', 'faith in the team', {
+      s: 'has', skip: ['progressive'], yo: 'tengo', change: 'ie', pretStem: 'tuv', futStem: 'tendr', tu: 'ten',
+    }],
+    ['hacer', 'make', 'made', 'made', 'the bed', 'dinner', {
+      yo: 'hago', futStem: 'har', participle: 'hecho', tu: 'haz',
+      preterite: ['hice', 'hiciste', 'hizo', 'hicimos', 'hicieron', 'hicisteis'],
+    }],
+    ['decir', 'tell', 'told', 'told', 'the truth', 'the whole story', {
+      yo: 'digo', change: 'i', pretStem: 'dij', futStem: 'dir', participle: 'dicho', tu: 'di',
+    }],
+    ['venir', 'come', 'came', 'come', 'to the party', 'to class', {
+      yo: 'vengo', change: 'ie', pretStem: 'vin', futStem: 'vendr', tu: 'ven',
+    }],
+    ['poner', 'put', 'put', 'put', 'the keys on the table', 'the books on the shelf', {
+      yo: 'pongo', pretStem: 'pus', futStem: 'pondr', participle: 'puesto', tu: 'pon',
+    }],
+    ['salir', 'go out', 'went out', 'gone out', 'with friends', 'to dinner', {
+      yo: 'salgo', futStem: 'saldr', tu: 'sal',
+    }],
+    ['dar', 'give', 'gave', 'given', 'a gift to Ana', 'good advice', {
+      present: ['doy', 'das', 'da', 'damos', 'dan', 'dais'],
+      preterite: ['di', 'diste', 'dio', 'dimos', 'dieron', 'disteis'],
+      subj: ['dé', 'des', 'dé', 'demos', 'den', 'deis'],
+    }],
+    ['ver', 'see', 'saw', 'seen', 'a movie', 'the sunset', {
+      participle: 'visto',
+      present: ['veo', 'ves', 've', 'vemos', 'ven', 'veis'],
+      preterite: ['vi', 'viste', 'vio', 'vimos', 'vieron', 'visteis'],
+      imperfect: ['veía', 'veías', 'veía', 'veíamos', 'veían', 'veíais'],
+    }],
+    ['saber', 'know', 'knew', 'known', 'the answer', 'the way home', {
+      skip: STATIVE, yo: 'sé', pretStem: 'sup', futStem: 'sabr', subjStem: 'sep',
+    }],
+    ['querer', 'want', 'wanted', 'wanted', 'a coffee', 'more time', {
+      skip: STATIVE, change: 'ie', pretStem: 'quis', futStem: 'querr',
+    }],
+    ['traer', 'bring', 'brought', 'brought', 'the drinks', 'dessert', {
+      yo: 'traigo', pretStem: 'traj', gerund: 'trayendo', participle: 'traído',
+    }],
+    ['conocer', 'meet', 'met', 'met', 'new people', "Ana's parents", { yo: 'conozco' }],
+    ['traducir', 'translate', 'translated', 'translated', 'the letter', 'the document', {
+      yo: 'traduzco', pretStem: 'traduj',
+    }],
+    ['leer', 'read', 'read', 'read', 'the newspaper', 'a novel', {
+      gerund: 'leyendo', participle: 'leído', preterite: ['leí', 'leíste', 'leyó', 'leímos', 'leyeron', 'leísteis'],
+    }],
+    ['creer', 'believe', 'believed', 'believed', 'the story', 'the news', {
+      skip: ['progressive'], gerund: 'creyendo', participle: 'creído',
+      preterite: ['creí', 'creíste', 'creyó', 'creímos', 'creyeron', 'creísteis'],
+    }],
+    ['pensar', 'think', 'thought', 'thought', 'about the future', 'about the trip', { change: 'ie' }],
+    ['cerrar', 'close', 'closed', 'closed', 'the door', 'the store', { change: 'ie' }],
+    ['empezar', 'start', 'started', 'started', 'the class', 'the project', { change: 'ie' }],
+    ['entender', 'understand', 'understood', 'understood', 'the lesson', 'the question', {
+      change: 'ie', skip: ['progressive'],
+    }],
+    ['perder', 'lose', 'lost', 'lost', 'the keys', 'the game', { change: 'ie' }],
+    ['preferir', 'prefer', 'preferred', 'preferred', 'tea', 'the window seat', { change: 'ie', skip: STATIVE }],
+    ['volver', 'come back', 'came back', 'come back', 'home early', 'to the office', {
+      change: 'ue', participle: 'vuelto',
+    }],
+    ['encontrar', 'find', 'found', 'found', 'the keys', 'a solution', { change: 'ue' }],
+    ['recordar', 'remember', 'remembered', 'remembered', 'the address', 'the story', { change: 'ue' }],
+    ['contar', 'count', 'counted', 'counted', 'the money', 'the votes', { change: 'ue' }],
+    ['mostrar', 'show', 'showed', 'shown', 'the photos', 'the house', { change: 'ue' }],
+    ['dormir', 'sleep', 'slept', 'slept', 'eight hours', 'on the sofa', { change: 'ue' }],
+    ['jugar', 'play', 'played', 'played', 'soccer', 'cards', { change: 'uue' }],
+    ['pedir', 'order', 'ordered', 'ordered', 'a pizza', 'the fish', { change: 'i' }],
+    ['servir', 'serve', 'served', 'served', 'dinner', 'the coffee', { change: 'i' }],
+    ['repetir', 'repeat', 'repeated', 'repeated', 'the question', 'the exercise', { change: 'i' }],
+    ['seguir', 'follow', 'followed', 'followed', 'the instructions', 'the recipe', { change: 'i' }],
+    ['buscar', 'look for', 'looked for', 'looked for', 'the keys', 'a new job', {}],
+    ['llegar', 'arrive', 'arrived', 'arrived', 'on time', 'at the airport', {}],
+    ['pagar', 'pay', 'paid', 'paid', 'the bill', 'the rent', {}],
+    ['tocar', 'touch', 'touched', 'touched', 'the screen', 'the painting', {}],
+    ['sacar', 'take out', 'took out', 'taken out', 'the trash', 'the dog', {}],
+  ].map(([inf, base, past, pp, first, second, x]) => ({
+    inf, base, past, pp, objects: [first, second], irregular: true,
+    type: typeOf(inf), stem: inf.slice(0, -2), skip: [], ...x,
+  }));
+  const IRREGULAR = Object.fromEntries(IRREGULAR_VERBS.map((v) => [v.inf, v]));
+
+  const CHANGES = { ie: ['e', 'ie'], ue: ['o', 'ue'], i: ['e', 'i'], uue: ['u', 'ue'] };
+  // The weaker change -ir verbs make outside the boot (pidió, durmiendo, sintamos).
+  const SECOND = { e: 'i', o: 'u' };
+  const BOOT = [0, 1, 2, 4];
+  const STRONG = ['e', 'iste', 'o', 'imos', 'ieron', 'isteis'];
+
+  function swapLast(stem, from, to) {
+    const at = stem.lastIndexOf(from);
+    return at < 0 ? stem : stem.slice(0, at) + to + stem.slice(at + from.length);
+  }
+
+  // Joins stem and ending, respelling the last consonant so it keeps its sound.
+  function fuse(type, stem, ending) {
+    const first = bare(ending)[0];
+    if (type === 'ar' && first === 'e') {
+      if (stem.endsWith('c')) return stem.slice(0, -1) + 'qu' + ending;
+      if (stem.endsWith('g')) return stem + 'u' + ending;
+      if (stem.endsWith('z')) return stem.slice(0, -1) + 'c' + ending;
+    }
+    if (type !== 'ar' && (first === 'a' || first === 'o') && stem.endsWith('gu')) return stem.slice(0, -1) + ending;
+    return stem + ending;
+  }
+
+  const weakStem = (v) => (v.change && v.type === 'ir' ? swapLast(v.stem, CHANGES[v.change][0], SECOND[CHANGES[v.change][0]]) : v.stem);
+
+  function irrPresent(v, p) {
+    if (v.present) return v.present[p];
+    if (p === 0 && v.yo) return v.yo;
+    const stem = v.change && BOOT.includes(p) ? swapLast(v.stem, ...CHANGES[v.change]) : v.stem;
+    return fuse(v.type, stem, ENDINGS.present[v.type][p]);
+  }
+
+  function irrPreterite(v, p) {
+    if (v.preterite) return v.preterite[p];
+    if (v.pretStem) return v.pretStem + (p === 4 && v.pretStem.endsWith('j') ? 'eron' : STRONG[p]);
+    return fuse(v.type, p === 2 || p === 4 ? weakStem(v) : v.stem, ENDINGS.preterite[v.type][p]);
+  }
+
+  function irrSubjunctive(v, p) {
+    if (v.subj) return v.subj[p];
+    const endings = ENDINGS.subjunctive[v.type];
+    if (v.subjStem) return v.subjStem + endings[p];
+    const yo = v.yo || (v.present && v.present[0]);
+    if (yo) return yo.slice(0, -1) + endings[p];
+    const stem = !v.change ? v.stem : BOOT.includes(p) ? swapLast(v.stem, ...CHANGES[v.change]) : weakStem(v);
+    return fuse(v.type, stem, endings[p]);
+  }
+
+  // The imperfect subjunctive grows from the ellos preterite: tuvieron → tuviera, tuviéramos.
+  function irrSubjImperfect(v, p, se) {
+    let base = irrPreterite(v, 4).slice(0, -3);
+    if (p === 3) base = base.slice(0, -1) + { a: 'á', e: 'é' }[base.slice(-1)];
+    return base + (se ? ['se', 'ses', 'se', 'semos', 'sen', 'seis'] : ['ra', 'ras', 'ra', 'ramos', 'ran', 'rais'])[p];
+  }
+
+  const irrGerund = (v) => v.gerund || weakStem(v) + (v.type === 'ar' ? 'ando' : 'iendo');
+  const irrParticiple = (v) => v.participle || v.stem + (v.type === 'ar' ? 'ado' : 'ido');
+
+  function irrCommand(v, p, negative) {
+    if (negative) return irrSubjunctive(v, p);
+    if (p === 1) return v.tu || irrPresent(v, 2);
+    if (p === 5) return v.inf.slice(0, -1) + 'd';
+    if (p === 3 && v.letsGo) return v.letsGo;
+    return irrSubjunctive(v, p);
+  }
+
+  function irregularWord(v, tense, p, alt) {
+    switch (tense) {
+      case 'present': return irrPresent(v, p);
+      case 'preterite': return irrPreterite(v, p);
+      case 'imperfect': return v.imperfect ? v.imperfect[p] : v.stem + ENDINGS.imperfect[v.type][p];
+      case 'future': return (v.futStem || v.inf) + ENDINGS.future[p];
+      case 'conditional': return (v.futStem || v.inf) + ENDINGS.conditional[p];
+      case 'progressive': return irrGerund(v);
+      case 'subjunctive': return irrSubjunctive(v, p);
+      case 'subjImperfect': return irrSubjImperfect(v, p, alt);
+      case 'imperative': return alt ? irrSubjunctive(v, p) : irrCommand(v, p, false);
+      case 'imperativeNeg': return irrCommand(v, p, true);
+      default: return irrParticiple(v);
+    }
+  }
+
+  // Irregular forms are shown whole: there is no stem + ending to point at.
+  function irregularParts(v, tense, p, alt) {
+    const helpers = HELPERS[(alt && tense === 'subjPluperfect') ? 'subjPluperfectSe' : tense];
+    const pre = helpers ? helpers[p] + ' ' : tense === 'imperativeNeg' ? 'no ' : '';
+    return { pre, stem: '', ending: irregularWord(v, tense, p, alt) };
+  }
+
+  function irregularAlternatives(v, tense, p) {
+    const hasAlt = tense === 'subjImperfect' || tense === 'subjPluperfect' || (tense === 'imperative' && p === 3 && v.letsGo);
+    if (!hasAlt) return [];
+    const part = irregularParts(v, tense, p, true);
+    return [part.pre + part.ending];
+  }
+
+  // Every single word an irregular verb can turn into, without accents: fui is ser even though it starts with f.
+  const families = {};
+  function familyOf(v) {
+    if (!families[v.inf]) {
+      const words = new Set();
+      for (const tense of TENSES) {
+        for (let p = 0; p < 6; p++) {
+          words.add(bare(irregularWord(v, tense, p, false)));
+          words.add(bare(irregularWord(v, tense, p, true)));
+        }
+      }
+      families[v.inf] = words;
+    }
+    return families[v.inf];
+  }
+
+  const KINDS = ['regular', 'irregular'];
+  const KIND_LABELS = { regular: 'Regular', irregular: 'Irregular' };
+  const IRREGULAR_TYPE = 'irr';
+
   function verbsFor(type, tense) {
+    if (type === IRREGULAR_TYPE) return IRREGULAR_VERBS.filter((v) => !v.skip.includes(tense));
     return VERBS.filter((v) => typeOf(v.inf) === type && !(DEFS[tense].participle && IRREGULAR_PARTICIPLE.has(v.inf)));
   }
 
@@ -320,7 +552,7 @@
   }
 
   // English verbs that double their last letter before -ing.
-  const DOUBLED = new Set(['swim', 'run', 'win', 'forget', 'knit', 'admit']);
+  const DOUBLED = new Set(['swim', 'run', 'win', 'forget', 'knit', 'admit', 'put']);
 
   function ingForm(base) {
     if (DOUBLED.has(base)) return base + base.slice(-1) + 'ing';
@@ -329,18 +561,23 @@
   }
 
   const BE = ['am', 'are', 'is', 'are', 'are', 'are'];
+  const WAS = ['was', 'were', 'was', 'were', 'were', 'were'];
   const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
   function englishVerb(verb, tense, person) {
+    // Only the first word bends: "go out" gives "goes out", "going out".
+    const [head, ...more] = verb.base.split(' ');
+    const rest = more.length ? ' ' + more.join(' ') : '';
     const have = person === 2 ? 'has' : 'have';
-    const presentForm = person === 2 ? thirdPerson(verb.base) : verb.base;
+    const presentForm = verb.be ? BE[person] : (person === 2 ? verb.s || thirdPerson(head) : head) + rest;
     switch (tense) {
       case 'present': case 'subjunctive': return presentForm;
-      case 'preterite': case 'subjImperfect': return verb.past;
+      case 'preterite': return verb.be ? WAS[person] : verb.past;
+      case 'subjImperfect': return verb.be ? 'were' : verb.past;
       case 'imperfect': return 'used to ' + verb.base;
       case 'future': return 'will ' + verb.base;
       case 'conditional': return 'would ' + verb.base;
-      case 'progressive': return BE[person] + ' ' + ingForm(verb.base);
+      case 'progressive': return BE[person] + ' ' + ingForm(head) + rest;
       case 'perfect': case 'subjPerfect': return have + ' ' + verb.pp;
       case 'pluperfect': case 'subjPluperfect': return 'had ' + verb.pp;
       case 'futurePerfect': return 'will have ' + verb.pp;
@@ -361,6 +598,7 @@
     const object = choose(verb.objects, rng);
     const lead = frame.lead || '';
     const split = parts(verb.inf, tense, person);
+    const irregular = type === IRREGULAR_TYPE;
 
     let before = '';
     let note = youNote(COMMAND_NOTES[person], region);
@@ -373,7 +611,7 @@
       note = youNote(subject.note || '', region);
     }
     return {
-      inf: verb.inf, type, tense, person,
+      inf: verb.inf, type, tense, person, irregular,
       answer: split.pre + split.stem + split.ending,
       alternatives: alternatives(verb.inf, tense, person),
       pre: split.pre, stem: split.stem, ending: split.ending,
@@ -411,7 +649,10 @@
     if (accepted.includes(typed)) return 'correct';
     if (accepted.some((answer) => bare(answer) === bare(typed))) return 'accent';
     const verbStem = bare(item.inf.slice(0, -2));
-    const usesVerb = bare(typed).split(' ').some((word) => word.startsWith(verbStem));
+    const family = IRREGULAR[item.inf] ? familyOf(IRREGULAR[item.inf]) : null;
+    const usesVerb = bare(typed).split(' ').some((word) => (family
+      ? family.has(word) || (verbStem.length > 1 && word.startsWith(verbStem))
+      : word.startsWith(verbStem)));
     if (!hintShown && !usesVerb) return 'otherVerb';
     return 'wrong';
   }
@@ -441,17 +682,23 @@
     return cell;
   }
 
-  function pickCell(cells, tenses, lastKey, rng, region) {
+  // kinds: which verbs are in play, 'regular' and/or 'irregular'. Irregular verbs share one cell per
+  // tense and person (type 'irr'), weighted to come up as often as the three regular types together.
+  function pickCell(cells, tenses, lastKey, rng, region, kinds) {
     const enabled = TENSES.filter((t) => tenses.includes(t));
+    const wanted = KINDS.filter((k) => (kinds || ['regular']).includes(k));
+    const types = [];
+    if (wanted.includes('regular') || !wanted.length) types.push(...TYPES);
+    if (wanted.includes('irregular')) types.push(IRREGULAR_TYPE);
     const pool = [];
     let total = 0;
     for (const tense of enabled.length ? enabled : ['present']) {
-      for (const type of TYPES) {
+      for (const type of types) {
         for (const person of personsOf(tense, region)) {
           const cell = { type, tense, person };
           const key = keyOf(cell);
           if (key === lastKey) continue;
-          const w = weightOf(cells, key);
+          const w = weightOf(cells, key) * (type === IRREGULAR_TYPE ? TYPES.length : 1);
           pool.push([cell, w]);
           total += w;
         }
@@ -632,7 +879,7 @@
 
   const api = {
     TENSES, TENSE_LABELS, TENSE_GUIDE, GROUPS, BASIC_TENSES, TYPES, PERSON_LABELS, VERBS,
-    REGIONS, REGION_LABELS, REGION_NOTES,
+    REGIONS, REGION_LABELS, REGION_NOTES, IRREGULAR_VERBS, KINDS, KIND_LABELS, IRREGULAR_TYPE,
     groupOf, personsOf, personLabel, howOf, isCommand, cellOf, verbsFor,
     conjugate, parts, alternatives, thirdPerson, ingForm, buildItem, check,
     keyOf, weightOf, grade, pickCell,

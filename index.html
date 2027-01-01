@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spanish verb endings game</title>
-<meta name="claude:search" content="A phone-sized practice game for Spanish verb conjugation. It shows an English phrase with one verb marked, and you type that verb in Spanish in the right tense and person; a hint shows the infinitive. Regular -ar, -er and -ir verbs in 16 tenses and moods, from the present to the subjunctive and commands, in Latin American Spanish or Spain's Spanish with vosotros, with a guide to what each tense is for and an endings chart that tints by how well you know each ending. Looks like a graph-paper exercise book marked in red pen. Also called a conjugation drill or verb trainer.">
+<meta name="claude:search" content="A phone-sized practice game for Spanish verb conjugation. It shows an English phrase with one verb marked, and you type that verb in Spanish in the right tense and person; a hint shows the infinitive. Regular and irregular verbs in 16 tenses and moods, from the present to the subjunctive and commands, in Latin American Spanish or Spain's Spanish with vosotros, with a guide to what each tense is for and an endings chart that tints by how well you know each ending. Looks like a graph-paper exercise book marked in red pen. Also called a conjugation drill or verb trainer.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -434,14 +434,6 @@ summary span { font-size: 13px; color: var(--pencil); }
       <h2 id="chart-title">Tenses and endings</h2>
       <button type="button" class="quiet" id="close-chart">Back to game</button>
     </div>
-    <fieldset class="region">
-      <legend>Spanish from</legend>
-      <div class="tenses">
-        <label><input type="radio" name="region" id="region-latam" value="latam" checked>Latin America</label>
-        <label><input type="radio" name="region" id="region-spain" value="spain">Spain</label>
-      </div>
-      <p id="region-note"></p>
-    </fieldset>
     <p>Tick a tense to put it in play. Tap its name to see what it is for, examples, and how well you know each ending.</p>
     <div class="quick">
       <button type="button" class="quiet" id="basics-only">Basics only</button>
@@ -454,6 +446,22 @@ summary span { font-size: 13px; color: var(--pencil); }
       <span><i class="high"></i>85% or more</span>
     </div>
     <div id="groups"></div>
+    <fieldset class="region">
+      <legend>Verbs</legend>
+      <div class="tenses">
+        <label><input type="checkbox" id="kind-regular" checked>Regular</label>
+        <label><input type="checkbox" id="kind-irregular" checked>Irregular</label>
+      </div>
+      <p id="kind-note"></p>
+    </fieldset>
+    <fieldset class="region">
+      <legend>Spanish from</legend>
+      <div class="tenses">
+        <label><input type="radio" name="region" id="region-latam" value="latam" checked>Latin America</label>
+        <label><input type="radio" name="region" id="region-spain" value="spain">Spain</label>
+      </div>
+      <p id="region-note"></p>
+    </fieldset>
     <p>Progress is saved in this browser on this device.</p>
     <button type="button" class="quiet reset" id="reset">Reset progress</button>
   </div>
@@ -467,7 +475,7 @@ summary span { font-size: 13px; color: var(--pencil); }
   const $ = (id) => document.getElementById(id);
   const STORE_KEY = 'verbos.v1';
 
-  let store = { region: 'latam', tenses: C.BASIC_TENSES.slice(), cells: {}, streak: 0, best: 0 };
+  let store = { region: 'latam', kinds: C.KINDS.slice(), tenses: C.BASIC_TENSES.slice(), cells: {}, streak: 0, best: 0 };
   let item = null;
   let phase = 'ask';        // 'ask' while typing, 'marked' once the answer is final
   let hintShown = false;
@@ -481,8 +489,10 @@ summary span { font-size: 13px; color: var(--pencil); }
     }
     if (!saved || typeof saved !== 'object') return;
     const tenses = Array.isArray(saved.tenses) ? saved.tenses.filter((t) => C.TENSES.includes(t)) : [];
+    const kinds = Array.isArray(saved.kinds) ? C.KINDS.filter((k) => saved.kinds.includes(k)) : [];
     store = {
       region: C.REGIONS.includes(saved.region) ? saved.region : 'latam',
+      kinds: kinds.length ? kinds : C.KINDS.slice(),
       tenses: tenses.length ? tenses : C.BASIC_TENSES.slice(),
       cells: saved.cells && typeof saved.cells === 'object' ? saved.cells : {},
       streak: saved.streak | 0,
@@ -523,7 +533,24 @@ summary span { font-size: 13px; color: var(--pencil); }
       el('b', C.TENSE_LABELS[item.tense]), text(': ' + C.TENSE_GUIDE[item.tense].why + '.'));
   }
 
+  // An irregular verb has no ending to point at, so show its whole row for the tense instead.
+  function irregularRule() {
+    const persons = C.personsOf(item.tense, store.region);
+    const words = persons.map((person) => C.parts(item.inf, item.tense, person).ending);
+    const nodes = [text(item.inf + ' · irregular verb · ')];
+    if (new Set(words).size === 1) {
+      nodes.push(el('b', words[0]));
+    } else {
+      words.forEach((word, i) => {
+        nodes.push(persons[i] === item.person ? el('b', word) : text(word));
+        if (i < words.length - 1) nodes.push(text(', '));
+      });
+    }
+    $('rule-line').replaceChildren(...nodes);
+  }
+
   function ruleLine() {
+    if (item.irregular) { irregularRule(); return; }
     const cell = C.cellOf(item.type, item.tense, item.person);
     const recipe = cell.pre ? cell.pre + ' + ' : cell.whole ? 'whole verb + ' : 'ending ';
     $('rule-line').replaceChildren(
@@ -537,7 +564,7 @@ summary span { font-size: 13px; color: var(--pencil); }
 
   function nextQuestion() {
     const lastKey = item ? C.keyOf(item) : null;
-    const cell = C.pickCell(store.cells, store.tenses, lastKey, Math.random, store.region);
+    const cell = C.pickCell(store.cells, store.tenses, lastKey, Math.random, store.region, store.kinds);
     item = C.buildItem(cell, Math.random, store.region);
     phase = 'ask';
     hintShown = false;
@@ -713,6 +740,21 @@ summary span { font-size: 13px; color: var(--pencil); }
     }));
   }
 
+  function showKinds() {
+    for (const kind of C.KINDS) $('kind-' + kind).checked = store.kinds.includes(kind);
+    $('kind-note').textContent = store.kinds.includes('irregular')
+      ? C.IRREGULAR_VERBS.length + ' irregular verbs are in play, such as ser, ir, tener, hacer, pedir and buscar.'
+      : 'Only verbs that follow the tables. Tick Irregular to add ser, ir, tener and the rest.';
+  }
+
+  function setKinds(chosen) {
+    store.kinds = C.KINDS.filter((kind) => chosen.includes(kind));
+    saveStore();
+    showKinds();
+    const current = item.irregular ? 'irregular' : 'regular';
+    if (!store.kinds.includes(current) && phase === 'ask') nextQuestion();
+  }
+
   function showRegion() {
     for (const region of C.REGIONS) $('region-' + region).checked = store.region === region;
     $('region-note').textContent = C.REGION_NOTES[store.region];
@@ -732,6 +774,7 @@ summary span { font-size: 13px; color: var(--pencil); }
     resetArmed = false;
     $('reset').textContent = 'Reset progress';
     showRegion();
+    showKinds();
     drawGuide();
     $('answer').blur();
     $('chart').hidden = false;
@@ -781,6 +824,13 @@ summary span { font-size: 13px; color: var(--pencil); }
     $('close-chart').addEventListener('click', closeChart);
     for (const region of C.REGIONS) {
       $('region-' + region).addEventListener('change', (event) => { if (event.target.checked) setRegion(region); });
+    }
+    for (const kind of C.KINDS) {
+      $('kind-' + kind).addEventListener('change', (event) => {
+        const chosen = C.KINDS.filter((k) => $('kind-' + k).checked);
+        if (!chosen.length) { event.target.checked = true; return; }   // at least one kind stays on
+        setKinds(chosen);
+      });
     }
     $('all-on').addEventListener('click', () => setTenses(C.TENSES));
     $('basics-only').addEventListener('click', () => setTenses(C.BASIC_TENSES));
