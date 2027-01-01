@@ -351,7 +351,8 @@ test('regions have labels, notes and guide remarks', () => {
 });
 
 test('the verb list is large, unique and its English forms are spelled right', () => {
-  assert.ok(C.VERBS.length >= 95, String(C.VERBS.length));
+  assert.ok(C.VERBS.length >= 140, String(C.VERBS.length));
+  for (const type of C.TYPES) assert.ok(C.VERBS.filter((v) => v.inf.endsWith(type)).length >= 39, type);
   assert.equal(new Set(C.VERBS.map((v) => v.inf)).size, C.VERBS.length);
   assert.equal(new Set(C.VERBS.map((v) => v.base)).size, C.VERBS.length);
   for (const v of C.VERBS) {

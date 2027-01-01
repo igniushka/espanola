@@ -224,6 +224,27 @@
     ['ofender', 'offend', 'offended', 'offended', 'the neighbors', 'the guests'],
     ['lamer', 'lick', 'licked', 'licked', 'the spoon', 'an ice cream'],
     ['tejer', 'knit', 'knitted', 'knitted', 'a sweater', 'a scarf'],
+    ['depender', 'depend', 'depended', 'depended', 'on the weather', 'on the team'],
+    ['cometer', 'commit', 'committed', 'committed', 'a mistake', 'a crime'],
+    ['ceder', 'yield', 'yielded', 'yielded', 'the seat', 'the right of way'],
+    ['conceder', 'grant', 'granted', 'granted', 'an interview', 'a wish'],
+    ['acceder', 'agree', 'agreed', 'agreed', 'to the plan', 'to the terms'],
+    ['proceder', 'proceed', 'proceeded', 'proceeded', 'with the plan', 'with caution'],
+    ['exceder', 'exceed', 'exceeded', 'exceeded', 'the speed limit', 'the budget'],
+    ['retroceder', 'retreat', 'retreated', 'retreated', 'from the edge', 'to the camp'],
+    ['emprender', 'undertake', 'undertook', 'undertaken', 'a long trip', 'a new project'],
+    ['suspender', 'suspend', 'suspended', 'suspended', 'the class', 'the game'],
+    ['comprometer', 'compromise', 'compromised', 'compromised', 'the project', 'the mission'],
+    ['absorber', 'absorb', 'absorbed', 'absorbed', 'the water', 'the impact'],
+    ['sorber', 'sip', 'sipped', 'sipped', 'the soup', 'the tea'],
+    ['recorrer', 'tour', 'toured', 'toured', 'the city', 'the country'],
+    ['socorrer', 'aid', 'aided', 'aided', 'the victims', 'the injured'],
+    ['revender', 'resell', 'resold', 'resold', 'the tickets', 'the car'],
+    ['reprender', 'scold', 'scolded', 'scolded', 'the children', 'the students'],
+    ['desprender', 'detach', 'detached', 'detached', 'the label', 'the sticker'],
+    ['prender', 'turn on', 'turned on', 'turned on', 'the light', 'the TV'],
+    ['meter', 'insert', 'inserted', 'inserted', 'the key in the lock', 'a coin in the machine'],
+    ['temer', 'fear', 'feared', 'feared', 'the dark', 'the worst'],
 
     ['vivir', 'live', 'lived', 'lived', 'in Madrid', 'near the beach'],
     ['escribir', 'write', 'wrote', 'written', 'letters', 'in a notebook'],
@@ -255,6 +276,28 @@
     ['definir', 'define', 'defined', 'defined', 'the rules', 'the plan'],
     ['resumir', 'summarize', 'summarized', 'summarized', 'the story', 'the book'],
     ['pulir', 'polish', 'polished', 'polished', 'the shoes', 'the floor'],
+    ['partir', 'split', 'split', 'split', 'the bread', 'the watermelon'],
+    ['batir', 'beat', 'beat', 'beaten', 'the eggs', 'the record'],
+    ['percibir', 'perceive', 'perceived', 'perceived', 'the danger', 'the difference'],
+    ['omitir', 'omit', 'omitted', 'omitted', 'the details', 'the last step'],
+    ['emitir', 'broadcast', 'broadcast', 'broadcast', 'the game', 'the news'],
+    ['transmitir', 'transmit', 'transmitted', 'transmitted', 'the message', 'the signal'],
+    ['invadir', 'invade', 'invaded', 'invaded', 'the island', 'the stage'],
+    ['persuadir', 'persuade', 'persuaded', 'persuaded', 'the jury', 'the boss'],
+    ['difundir', 'spread', 'spread', 'spread', 'the news', 'the rumor'],
+    ['fundir', 'melt', 'melted', 'melted', 'the cheese', 'the chocolate'],
+    ['hundir', 'sink', 'sank', 'sunk', 'the ship', 'the boat'],
+    ['esculpir', 'sculpt', 'sculpted', 'sculpted', 'a statue', 'the marble'],
+    ['nutrir', 'nourish', 'nourished', 'nourished', 'the plants', 'the body'],
+    ['asumir', 'assume', 'assumed', 'assumed', 'the risk', 'the cost'],
+    ['presidir', 'chair', 'chaired', 'chaired', 'the meeting', 'the committee'],
+    ['repartir', 'hand out', 'handed out', 'handed out', 'the flyers', 'the food'],
+    ['combatir', 'fight', 'fought', 'fought', 'the fire', 'crime'],
+    ['debatir', 'debate', 'debated', 'debated', 'the idea', 'the proposal'],
+    ['suprimir', 'delete', 'deleted', 'deleted', 'the file', 'the message'],
+    ['exprimir', 'squeeze', 'squeezed', 'squeezed', 'the oranges', 'a lemon'],
+    ['eludir', 'dodge', 'dodged', 'dodged', 'the question', 'the taxes'],
+    ['aburrir', 'bore', 'bored', 'bored', 'the audience', 'the students'],
   ].map(([inf, base, past, pp, ...objects]) => ({ inf, base, past, pp, objects }));
 
   // Regular everywhere except the participle (escrito, abierto, roto…), so the haber tenses skip them.
@@ -552,7 +595,7 @@
   }
 
   // English verbs that double their last letter before -ing.
-  const DOUBLED = new Set(['swim', 'run', 'win', 'forget', 'knit', 'admit', 'put']);
+  const DOUBLED = new Set(['swim', 'run', 'win', 'forget', 'knit', 'admit', 'put', 'commit', 'omit', 'transmit', 'sip', 'split']);
 
   function ingForm(base) {
     if (DOUBLED.has(base)) return base + base.slice(-1) + 'ing';
