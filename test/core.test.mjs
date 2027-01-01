@@ -349,3 +349,25 @@ test('regions have labels, notes and guide remarks', () => {
   assert.ok(C.TENSE_GUIDE.preterite.regional.latam && C.TENSE_GUIDE.preterite.regional.spain);
   assert.match(C.TENSE_GUIDE.imperative.regional.spain, /hablad/);
 });
+
+test('the verb list is large, unique and its English forms are spelled right', () => {
+  assert.ok(C.VERBS.length >= 95, String(C.VERBS.length));
+  assert.equal(new Set(C.VERBS.map((v) => v.inf)).size, C.VERBS.length);
+  assert.equal(new Set(C.VERBS.map((v) => v.base)).size, C.VERBS.length);
+  for (const v of C.VERBS) {
+    assert.doesNotMatch(v.inf, /[aeiou](er|ir)$/, v.inf + ' has a vowel stem');
+    assert.doesNotMatch(v.inf, /(ll|ñ)(er|ir)$/, v.inf);
+  }
+  const ing = Object.fromEntries(['win', 'forget', 'knit', 'admit', 'use', 'owe', 'carry', 'fix', 'sew', 'enter', 'drive']
+    .map((b) => [b, C.ingForm(b)]));
+  assert.deepEqual(ing, {
+    win: 'winning', forget: 'forgetting', knit: 'knitting', admit: 'admitting', use: 'using', owe: 'owing',
+    carry: 'carrying', fix: 'fixing', sew: 'sewing', enter: 'entering', drive: 'driving',
+  });
+  const s3 = ['carry', 'cry', 'fix', 'finish', 'polish', 'use', 'owe'].map(C.thirdPerson);
+  assert.deepEqual(s3, ['carries', 'cries', 'fixes', 'finishes', 'polishes', 'uses', 'owes']);
+  assert.equal(C.conjugate('cambiar', 'present', 0), 'cambio');
+  assert.equal(C.conjugate('tejer', 'preterite', 2), 'tejió');
+  assert.equal(C.conjugate('pulir', 'progressive', 0), 'estoy puliendo');
+  assert.equal(C.conjugate('manejar', 'subjunctive', 1), 'manejes');
+});

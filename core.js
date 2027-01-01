@@ -173,6 +173,36 @@
     ['lavar', 'wash', 'washed', 'washed', 'the dishes', 'the car'],
     ['esperar', 'wait', 'waited', 'waited', 'for the bus', 'for Ana'],
     ['enseñar', 'teach', 'taught', 'taught', 'math', 'English to kids'],
+    ['ganar', 'win', 'won', 'won', 'the game', 'the prize'],
+    ['usar', 'use', 'used', 'used', 'the computer', 'the phone'],
+    ['llevar', 'carry', 'carried', 'carried', 'the bags', 'the boxes'],
+    ['dejar', 'leave', 'left', 'left', 'the keys at home', 'a message'],
+    ['terminar', 'finish', 'finished', 'finished', 'the homework', 'the book'],
+    ['olvidar', 'forget', 'forgot', 'forgotten', 'the keys', 'the password'],
+    ['cambiar', 'change', 'changed', 'changed', 'the plan', 'the password'],
+    ['gastar', 'spend', 'spent', 'spent', 'too much money', 'the savings'],
+    ['regresar', 'return', 'returned', 'returned', 'home', 'to the office'],
+    ['entrar', 'enter', 'entered', 'entered', 'the building', 'the room'],
+    ['preparar', 'prepare', 'prepared', 'prepared', 'breakfast', 'the report'],
+    ['pintar', 'paint', 'painted', 'painted', 'the house', 'a picture'],
+    ['descansar', 'rest', 'rested', 'rested', 'at home', 'after lunch'],
+    ['firmar', 'sign', 'signed', 'signed', 'the contract', 'the letter'],
+    ['invitar', 'invite', 'invited', 'invited', 'the neighbors', 'Ana to dinner'],
+    ['mandar', 'send', 'sent', 'sent', 'a message', 'the photos'],
+    ['guardar', 'keep', 'kept', 'kept', 'the receipts', 'a secret'],
+    ['arreglar', 'fix', 'fixed', 'fixed', 'the car', 'the bike'],
+    ['alquilar', 'rent', 'rented', 'rented', 'a car', 'an apartment'],
+    ['ahorrar', 'save', 'saved', 'saved', 'money', 'energy'],
+    ['preguntar', 'ask', 'asked', 'asked', 'a question', 'the teacher'],
+    ['llorar', 'cry', 'cried', 'cried', 'at the movies', 'at weddings'],
+    ['tirar', 'throw', 'threw', 'thrown', 'the ball', 'the trash'],
+    ['manejar', 'drive', 'drove', 'driven', 'the car', 'to work'],
+    ['grabar', 'record', 'recorded', 'recorded', 'a video', 'the song'],
+    ['celebrar', 'celebrate', 'celebrated', 'celebrated', 'the birthday', 'the victory'],
+    ['reparar', 'repair', 'repaired', 'repaired', 'the roof', 'the washing machine'],
+    ['aceptar', 'accept', 'accepted', 'accepted', 'the offer', 'the invitation'],
+    ['evitar', 'avoid', 'avoided', 'avoided', 'the traffic', 'sugar'],
+    ['robar', 'steal', 'stole', 'stolen', 'a car', 'the money'],
 
     ['comer', 'eat', 'ate', 'eaten', 'fish', 'at home'],
     ['beber', 'drink', 'drank', 'drunk', 'water', 'coffee with milk'],
@@ -185,6 +215,13 @@
     ['romper', 'break', 'broke', 'broken', 'a glass', 'the rules'],
     ['esconder', 'hide', 'hid', 'hidden', 'the presents', 'the keys'],
     ['barrer', 'sweep', 'swept', 'swept', 'the floor', 'the kitchen'],
+    ['deber', 'owe', 'owed', 'owed', 'money', 'a favor'],
+    ['coser', 'sew', 'sewed', 'sewn', 'a button', 'the dress'],
+    ['toser', 'cough', 'coughed', 'coughed', 'at night', 'in class'],
+    ['sorprender', 'surprise', 'surprised', 'surprised', 'the family', 'everyone'],
+    ['ofender', 'offend', 'offended', 'offended', 'the neighbors', 'the guests'],
+    ['lamer', 'lick', 'licked', 'licked', 'the spoon', 'an ice cream'],
+    ['tejer', 'knit', 'knitted', 'knitted', 'a sweater', 'a scarf'],
 
     ['vivir', 'live', 'lived', 'lived', 'in Madrid', 'near the beach'],
     ['escribir', 'write', 'wrote', 'written', 'letters', 'in a notebook'],
@@ -200,6 +237,22 @@
     ['discutir', 'argue', 'argued', 'argued', 'about money', 'with the neighbors'],
     ['añadir', 'add', 'added', 'added', 'salt', 'more sugar'],
     ['imprimir', 'print', 'printed', 'printed', 'the tickets', 'the documents'],
+    ['cumplir', 'fulfill', 'fulfilled', 'fulfilled', 'the promise', 'the dream'],
+    ['sufrir', 'suffer', 'suffered', 'suffered', 'in silence', 'from the heat'],
+    ['unir', 'unite', 'united', 'united', 'the two teams', 'the family'],
+    ['insistir', 'insist', 'insisted', 'insisted', 'on the plan', 'on paying'],
+    ['resistir', 'resist', 'resisted', 'resisted', 'the temptation', 'the cold'],
+    ['consumir', 'consume', 'consumed', 'consumed', 'too much sugar', 'less energy'],
+    ['interrumpir', 'interrupt', 'interrupted', 'interrupted', 'the meeting', 'the teacher'],
+    ['aplaudir', 'applaud', 'applauded', 'applauded', 'the singer', 'the team'],
+    ['confundir', 'confuse', 'confused', 'confused', 'the names', 'the dates'],
+    ['dividir', 'divide', 'divided', 'divided', 'the bill', 'the cake'],
+    ['sacudir', 'shake', 'shook', 'shaken', 'the rug', 'the blanket'],
+    ['exhibir', 'exhibit', 'exhibited', 'exhibited', 'the paintings', 'the photos'],
+    ['admitir', 'admit', 'admitted', 'admitted', 'the mistake', 'the truth'],
+    ['definir', 'define', 'defined', 'defined', 'the rules', 'the plan'],
+    ['resumir', 'summarize', 'summarized', 'summarized', 'the story', 'the book'],
+    ['pulir', 'polish', 'polished', 'polished', 'the shoes', 'the floor'],
   ].map(([inf, base, past, pp, ...objects]) => ({ inf, base, past, pp, objects }));
 
   // Regular everywhere except the participle (escrito, abierto, roto…), so the haber tenses skip them.
@@ -266,8 +319,11 @@
     return base + 's';
   }
 
+  // English verbs that double their last letter before -ing.
+  const DOUBLED = new Set(['swim', 'run', 'win', 'forget', 'knit', 'admit']);
+
   function ingForm(base) {
-    if (base === 'swim' || base === 'run') return base + base.slice(-1) + 'ing';
+    if (DOUBLED.has(base)) return base + base.slice(-1) + 'ing';
     if (/[^e]e$/.test(base)) return base.slice(0, -1) + 'ing';
     return base + 'ing';
   }
