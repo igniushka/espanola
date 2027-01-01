@@ -450,7 +450,7 @@ summary span { font-size: 13px; color: var(--pencil); }
       <legend>Verbs</legend>
       <div class="tenses">
         <label><input type="checkbox" id="kind-regular" checked>Regular</label>
-        <label><input type="checkbox" id="kind-irregular" checked>Irregular</label>
+        <label><input type="checkbox" id="kind-irregular">Irregular</label>
       </div>
       <p id="kind-note"></p>
     </fieldset>
@@ -475,7 +475,9 @@ summary span { font-size: 13px; color: var(--pencil); }
   const $ = (id) => document.getElementById(id);
   const STORE_KEY = 'verbos.v1';
 
-  let store = { region: 'latam', kinds: C.KINDS.slice(), tenses: C.BASIC_TENSES.slice(), cells: {}, streak: 0, best: 0 };
+  // Irregular verbs stay off until they are ticked in the Guide.
+  const DEFAULT_KINDS = ['regular'];
+  let store = { region: 'latam', kinds: DEFAULT_KINDS.slice(), kindsChosen: false, tenses: C.BASIC_TENSES.slice(), cells: {}, streak: 0, best: 0 };
   let item = null;
   let phase = 'ask';        // 'ask' while typing, 'marked' once the answer is final
   let hintShown = false;
@@ -489,10 +491,12 @@ summary span { font-size: 13px; color: var(--pencil); }
     }
     if (!saved || typeof saved !== 'object') return;
     const tenses = Array.isArray(saved.tenses) ? saved.tenses.filter((t) => C.TENSES.includes(t)) : [];
-    const kinds = Array.isArray(saved.kinds) ? C.KINDS.filter((k) => saved.kinds.includes(k)) : [];
+    // Only a choice made in the Guide counts; kinds saved before that were the old default.
+    const kinds = saved.kindsChosen && Array.isArray(saved.kinds) ? C.KINDS.filter((k) => saved.kinds.includes(k)) : [];
     store = {
       region: C.REGIONS.includes(saved.region) ? saved.region : 'latam',
-      kinds: kinds.length ? kinds : C.KINDS.slice(),
+      kinds: kinds.length ? kinds : DEFAULT_KINDS.slice(),
+      kindsChosen: kinds.length > 0,
       tenses: tenses.length ? tenses : C.BASIC_TENSES.slice(),
       cells: saved.cells && typeof saved.cells === 'object' ? saved.cells : {},
       streak: saved.streak | 0,
@@ -749,6 +753,7 @@ summary span { font-size: 13px; color: var(--pencil); }
 
   function setKinds(chosen) {
     store.kinds = C.KINDS.filter((kind) => chosen.includes(kind));
+    store.kindsChosen = true;
     saveStore();
     showKinds();
     const current = item.irregular ? 'irregular' : 'regular';
